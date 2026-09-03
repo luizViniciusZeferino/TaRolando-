@@ -1,0 +1,1 @@
+package org.example.tarolando.GestaoPostagens.Repository;
