@@ -2,6 +2,7 @@ package org.example.tarolando.Estabelecimento.Service;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.example.tarolando.Config.AcessoNegadoException;
 import org.example.tarolando.Estabelecimento.Entity.EstabelecimentoEntity;
 import org.example.tarolando.Estabelecimento.Repository.EstabelecimentoRepository;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,16 @@ public class EstabelecimentoService {
     }
 
     public List<EstabelecimentoEntity> buscarEstabelecimentos() {return estabelecimentoRepository.findAll();}
+
+    /**
+     * Resolve o estabelecimento dono da sessão a partir do email do token.
+     * Um token de cliente não corresponde a nenhum estabelecimento, então cai em 403.
+     */
+    public EstabelecimentoEntity buscarEstabelecimentoLogado(String email) {
+        return estabelecimentoRepository.findByEmail(email)
+                .orElseThrow(() -> new AcessoNegadoException(
+                        "Esta operação é exclusiva de estabelecimentos autenticados."));
+    }
 
     public Optional<EstabelecimentoEntity> buscarEstabelecimentoId(UUID id){
         return estabelecimentoRepository.findById(id);

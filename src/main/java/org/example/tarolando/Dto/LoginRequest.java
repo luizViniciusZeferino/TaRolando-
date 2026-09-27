@@ -1,3 +1,3 @@
-package org.example.tarolando.Estabelecimento.Dto;
+package org.example.tarolando.Dto;
 
 public record LoginRequest(String email, String senha) {}

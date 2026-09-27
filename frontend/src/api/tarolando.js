@@ -1,0 +1,67 @@
+import { requisitar } from './http'
+
+// --- autenticação ---
+
+export function login(email, senha) {
+  return requisitar('/auth/cliente/login', {
+    metodo: 'POST',
+    corpo: { email, senha },
+    autenticado: false
+  })
+}
+
+export function cadastrarCliente(nome, email, senha) {
+  // O backend recebe a senha em claro no campo senhaHash e faz o bcrypt ao salvar
+  return requisitar('/auth/cliente/register', {
+    metodo: 'POST',
+    corpo: { nome, email, senhaHash: senha },
+    autenticado: false
+  })
+}
+
+export function loginEstabelecimento(email, senha) {
+  return requisitar('/auth/estabelecimento/login', {
+    metodo: 'POST',
+    corpo: { email, senha },
+    autenticado: false
+  })
+}
+
+export function cadastrarEstabelecimento(dados) {
+  const { nome, email, senha, endereco, telefone, categoria, fotoUrl } = dados
+  return requisitar('/auth/estabelecimento/register', {
+    metodo: 'POST',
+    corpo: { nome, email, senhaHash: senha, endereco, telefone, categoria, fotoUrl },
+    autenticado: false
+  })
+}
+
+// --- estabelecimentos ---
+
+export function buscarEstabelecimentos() {
+  return requisitar('/api/estabelecimentos/estabelecimentos')
+}
+
+// Descobre qual estabelecimento é o dono da sessão; o JWT só carrega o email
+export function buscarMeuEstabelecimento() {
+  return requisitar('/api/estabelecimentos/me')
+}
+
+// --- postagens ---
+
+export function buscarPostagensDoEstabelecimento(estabelecimentoId) {
+  return requisitar(`/api/postagens/postagens?estabelecimentoId=${estabelecimentoId}`)
+}
+
+// O backend pega o estabelecimento dono do token, então não mandamos o id aqui
+export function criarPostagem(postagem) {
+  return requisitar('/api/postagens/postagem', { metodo: 'POST', corpo: postagem })
+}
+
+export function atualizarPostagem(postagem) {
+  return requisitar('/api/postagens/atualiza/postagem', { metodo: 'PUT', corpo: postagem })
+}
+
+export function excluirPostagem(id) {
+  return requisitar(`/api/postagens/${id}`, { metodo: 'DELETE' })
+}

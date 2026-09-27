@@ -2,7 +2,9 @@ package org.example.tarolando.GestaoPostagens.Service;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.example.tarolando.Estabelecimento.Repository.EstabelecimentoRepository;
+import org.example.tarolando.Config.AcessoNegadoException;
+import org.example.tarolando.Dto.PostagemRequest;
+import org.example.tarolando.Estabelecimento.Entity.EstabelecimentoEntity;
 import org.example.tarolando.GestaoPostagens.Entity.GestaoPostagensEntity;
 import org.example.tarolando.GestaoPostagens.Repository.GestaoPostagensRepository;
 import org.springframework.stereotype.Service;
@@ -15,12 +17,12 @@ import java.util.UUID;
 @Service
 public class GestaoPostagensService {
     private final GestaoPostagensRepository gestaoPostagensRepository;
-    private final EstabelecimentoRepository estabelecimentoRepository;
 
-    /** POST sempre cria: o id que venha no corpo é descartado (mesmo motivo do estabelecimento). */
-    public GestaoPostagensEntity criarPostagem (GestaoPostagensEntity postagem) {
-        postagem.setId(null);
-        validarEstabelecimento(postagem);
+    /** O dono vem do token, nunca do corpo: o estabelecimento só publica em nome próprio. */
+    public GestaoPostagensEntity criarPostagem(PostagemRequest dados, EstabelecimentoEntity dono) {
+        GestaoPostagensEntity postagem = new GestaoPostagensEntity();
+        copiarCampos(dados, postagem);
+        postagem.setEstabelecimento(dono);
         return gestaoPostagensRepository.save(postagem);
     }
 
@@ -34,35 +36,38 @@ public class GestaoPostagensService {
         return gestaoPostagensRepository.findById(id);
     }
 
-    /** PUT exige um id existente; caso contrário devolve 404 em vez de 500. */
-    public GestaoPostagensEntity atualizarPostagem(GestaoPostagensEntity postagem) {
-        UUID id = postagem.getId();
-        if (id == null) {
+    /** PUT exige um id existente e que a postagem pertença a quem está editando. */
+    public GestaoPostagensEntity atualizarPostagem(PostagemRequest dados, EstabelecimentoEntity dono) {
+        if (dados.id() == null) {
             throw new EntityNotFoundException("Informe o id da postagem que deseja atualizar.");
         }
-        if (!gestaoPostagensRepository.existsById(id)) {
-            throw new EntityNotFoundException("Postagem não encontrada: " + id);
-        }
-        validarEstabelecimento(postagem);
+        GestaoPostagensEntity postagem = buscarDoDono(dados.id(), dono);
+        copiarCampos(dados, postagem);
         return gestaoPostagensRepository.save(postagem);
     }
 
-    public void deletarPostagemId(UUID id) {
-        if (!gestaoPostagensRepository.existsById(id)) {
-            throw new EntityNotFoundException("Postagem não encontrada: " + id);
-        }
-        gestaoPostagensRepository.deleteById(id);
+    public void deletarPostagemId(UUID id, EstabelecimentoEntity dono) {
+        gestaoPostagensRepository.delete(buscarDoDono(id, dono));
     }
 
-    /** Falha cedo com 404 legível quando o estabelecimento informado não existe. */
-    private void validarEstabelecimento(GestaoPostagensEntity postagem) {
-        UUID estabelecimentoId = postagem.getEstabelecimento() == null
-                ? null : postagem.getEstabelecimento().getId();
-        if (estabelecimentoId == null) {
-            throw new EntityNotFoundException("Informe estabelecimento.id no corpo da requisição.");
+    /** 404 se a postagem não existe, 403 se existe mas é de outro estabelecimento. */
+    private GestaoPostagensEntity buscarDoDono(UUID id, EstabelecimentoEntity dono) {
+        GestaoPostagensEntity postagem = gestaoPostagensRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Postagem não encontrada: " + id));
+
+        // getId() no proxy lazy não dispara consulta, então a comparação é barata
+        if (!postagem.getEstabelecimento().getId().equals(dono.getId())) {
+            throw new AcessoNegadoException("Esta postagem pertence a outro estabelecimento.");
         }
-        if (!estabelecimentoRepository.existsById(estabelecimentoId)) {
-            throw new EntityNotFoundException("Estabelecimento não encontrado: " + estabelecimentoId);
-        }
+        return postagem;
+    }
+
+    private void copiarCampos(PostagemRequest dados, GestaoPostagensEntity postagem) {
+        postagem.setTitulo(dados.titulo());
+        postagem.setDescricao(dados.descricao());
+        postagem.setTipo(dados.tipo());
+        postagem.setData(dados.data());
+        postagem.setHoraInicio(dados.horaInicio());
+        postagem.setHoraFim(dados.horaFim());
     }
 }

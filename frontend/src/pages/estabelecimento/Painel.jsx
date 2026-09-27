@@ -1,0 +1,172 @@
+import { useCallback, useEffect, useState } from 'react'
+import { useAuth } from '../../auth/AuthContext'
+import { sessaoInvalida } from '../../api/http'
+import {
+  buscarMeuEstabelecimento,
+  buscarPostagensDoEstabelecimento,
+  criarPostagem,
+  atualizarPostagem,
+  excluirPostagem
+} from '../../api/tarolando'
+import FormPostagem from './FormPostagem'
+
+function formatarData(data) {
+  if (!data) return ''
+  const [ano, mes, dia] = data.split('-')
+  return `${dia}/${mes}/${ano}`
+}
+
+function formatarHora(hora) {
+  return hora ? hora.slice(0, 5) : ''
+}
+
+export default function Painel() {
+  const { sair } = useAuth()
+
+  const [estabelecimento, setEstabelecimento] = useState(null)
+  const [postagens, setPostagens] = useState([])
+  const [carregando, setCarregando] = useState(true)
+  const [erro, setErro] = useState('')
+
+  // null = formulário fechado; 'nova' = criando; objeto = editando aquela postagem
+  const [emEdicao, setEmEdicao] = useState(null)
+  const [salvando, setSalvando] = useState(false)
+
+  const tratarErro = useCallback(
+    (e) => {
+      if (sessaoInvalida(e.status)) {
+        sair()
+        return
+      }
+      setErro(e.message)
+    },
+    [sair]
+  )
+
+  useEffect(() => {
+    let ativo = true
+
+    async function carregar() {
+      try {
+        const meu = await buscarMeuEstabelecimento()
+        const lista = await buscarPostagensDoEstabelecimento(meu.id)
+        if (!ativo) return
+        setEstabelecimento(meu)
+        setPostagens(lista ?? [])
+      } catch (e) {
+        if (ativo) tratarErro(e)
+      } finally {
+        if (ativo) setCarregando(false)
+      }
+    }
+
+    carregar()
+    return () => {
+      ativo = false
+    }
+  }, [tratarErro])
+
+  async function recarregarPostagens() {
+    const lista = await buscarPostagensDoEstabelecimento(estabelecimento.id)
+    setPostagens(lista ?? [])
+  }
+
+  async function salvar(dados) {
+    setErro('')
+    setSalvando(true)
+    try {
+      if (dados.id) {
+        await atualizarPostagem(dados)
+      } else {
+        await criarPostagem(dados)
+      }
+      await recarregarPostagens()
+      setEmEdicao(null)
+    } catch (e) {
+      tratarErro(e)
+    } finally {
+      setSalvando(false)
+    }
+  }
+
+  async function excluir(postagem) {
+    if (!window.confirm(`Excluir a postagem "${postagem.titulo}"?`)) return
+
+    setErro('')
+    try {
+      await excluirPostagem(postagem.id)
+      await recarregarPostagens()
+    } catch (e) {
+      tratarErro(e)
+    }
+  }
+
+  return (
+    <div className="pagina">
+      <header className="topo">
+        <div>
+          <h1 className="marca marca-pequena">Tá<span>Rolando</span></h1>
+          {estabelecimento && <p className="discreto">{estabelecimento.nome}</p>}
+        </div>
+        <button type="button" className="botao-secundario" onClick={sair}>
+          Sair
+        </button>
+      </header>
+
+      <main>
+        <div className="cabecalho-secao">
+          <h2>Minhas postagens</h2>
+          {estabelecimento && !emEdicao && (
+            <button type="button" className="botao-compacto" onClick={() => setEmEdicao('nova')}>
+              Nova postagem
+            </button>
+          )}
+        </div>
+
+        {erro && <p className="alerta">{erro}</p>}
+
+        {emEdicao && (
+          <FormPostagem
+            // Remonta o formulário ao trocar de postagem, senão os campos ficam com os valores antigos
+            key={emEdicao === 'nova' ? 'nova' : emEdicao.id}
+            postagem={emEdicao === 'nova' ? null : emEdicao}
+            onSalvar={salvar}
+            onCancelar={() => setEmEdicao(null)}
+            salvando={salvando}
+          />
+        )}
+
+        {carregando && <p className="aviso">Carregando...</p>}
+        {!carregando && !erro && postagens.length === 0 && (
+          <p className="aviso">Você ainda não publicou nada. Crie sua primeira postagem.</p>
+        )}
+
+        <ul className="lista-postagens">
+          {postagens.map((p) => (
+            <li key={p.id} className="cartao-postagem">
+              <div className="info-postagem">
+                <div className="cabecalho-postagem">
+                  <h3>{p.titulo}</h3>
+                  {p.tipo && <span className="etiqueta">{p.tipo}</span>}
+                </div>
+                <p className="discreto">
+                  {formatarData(p.data)} · {formatarHora(p.horaInicio)} às {formatarHora(p.horaFim)}
+                </p>
+                {p.descricao && <p>{p.descricao}</p>}
+              </div>
+
+              <div className="acoes-postagem">
+                <button type="button" className="botao-secundario" onClick={() => setEmEdicao(p)}>
+                  Editar
+                </button>
+                <button type="button" className="botao-secundario botao-perigo" onClick={() => excluir(p)}>
+                  Excluir
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </main>
+    </div>
+  )
+}
