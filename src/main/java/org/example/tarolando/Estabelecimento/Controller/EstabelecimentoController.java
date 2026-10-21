@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.security.Principal;
 import java.util.List;
 import java.util.UUID;
 
@@ -24,6 +25,13 @@ public class EstabelecimentoController {
     @GetMapping("/estabelecimentos")
     public ResponseEntity<List<EstabelecimentoEntity>> buscarTodosEstabelecimentos() {
         return ResponseEntity.ok(estabelecimentoService.buscarEstabelecimentos());
+    }
+
+    // O painel usa isto para descobrir qual estabelecimento é o dono da sessão:
+    // o JWT carrega só o email, não o id.
+    @GetMapping("/me")
+    public ResponseEntity<EstabelecimentoEntity> buscarEstabelecimentoLogado(Principal principal) {
+        return ResponseEntity.ok(estabelecimentoService.buscarEstabelecimentoLogado(principal.getName()));
     }
 
     @GetMapping("/estabelecimentos/{id}")

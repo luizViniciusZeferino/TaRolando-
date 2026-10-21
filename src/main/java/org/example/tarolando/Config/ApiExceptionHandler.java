@@ -16,14 +16,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * Traduz as falhas mais comuns da API em respostas com status e mensagem legíveis,
- * no lugar do 500 mudo com stack trace.
- */
+
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
-    /** Corpo inválido segundo as anotações de validação das entidades. */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> tratarValidacao(MethodArgumentNotValidException ex) {
         Map<String, String> campos = new TreeMap<>();
@@ -34,7 +30,6 @@ public class ApiExceptionHandler {
         return ResponseEntity.badRequest().body(corpo);
     }
 
-    /** JSON malformado ou com tipo incompatível (data fora do padrão, id numérico, etc.). */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, Object>> tratarJsonIlegivel(HttpMessageNotReadableException ex) {
         Map<String, Object> corpo = corpoBase(HttpStatus.BAD_REQUEST,
@@ -44,7 +39,6 @@ public class ApiExceptionHandler {
         return ResponseEntity.badRequest().body(corpo);
     }
 
-    /** Path variable ou query param com tipo errado (ex.: UUID malformado). */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<Map<String, Object>> tratarTipoDeParametro(MethodArgumentTypeMismatchException ex) {
         String esperado = ex.getRequiredType() == null ? "outro tipo" : ex.getRequiredType().getSimpleName();
@@ -52,7 +46,6 @@ public class ApiExceptionHandler {
                 "Parâmetro '" + ex.getName() + "' inválido: esperado " + esperado + "."));
     }
 
-    /** Restrição do banco: normalmente email já cadastrado ou referência inexistente. */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, Object>> tratarIntegridade(DataIntegrityViolationException ex) {
         String causa = causaRaiz(ex).getMessage();
@@ -73,17 +66,24 @@ public class ApiExceptionHandler {
         return ResponseEntity.status(status).body(corpo);
     }
 
-    /** Registro inexistente em atualizacao, exclusao ou referencia. */
+    @ExceptionHandler(CredenciaisInvalidasException.class)
+    public ResponseEntity<Map<String, Object>> tratarCredenciais(CredenciaisInvalidasException ex) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(corpoBase(HttpStatus.UNAUTHORIZED, ex.getMessage()));
+    }
+
+    @ExceptionHandler(AcessoNegadoException.class)
+    public ResponseEntity<Map<String, Object>> tratarAcessoNegado(AcessoNegadoException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(corpoBase(HttpStatus.FORBIDDEN, ex.getMessage()));
+    }
+
     @ExceptionHandler(EntityNotFoundException.class)
     public ResponseEntity<Map<String, Object>> tratarNaoEncontrado(EntityNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(corpoBase(HttpStatus.NOT_FOUND, ex.getMessage()));
     }
 
-    /**
-     * Acontece quando o corpo traz um id que nao existe no banco: o save() vira um
-     * update de linha inexistente. Em POST o id nem deve ser enviado.
-     */
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
     public ResponseEntity<Map<String, Object>> tratarLockOtimista(ObjectOptimisticLockingFailureException ex) {
         Map<String, Object> corpo = corpoBase(HttpStatus.CONFLICT,

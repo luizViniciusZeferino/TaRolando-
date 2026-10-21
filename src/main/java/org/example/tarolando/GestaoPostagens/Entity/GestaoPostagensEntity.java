@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -63,4 +64,11 @@ public class GestaoPostagensEntity {
     @Column(name = "hora_fim", nullable = false)
     @Schema(type = "string", example = "23:30:00")
     private LocalTime horaFim;
+
+    // Postagem desativada some das listagens públicas, mas continua visível para o dono.
+    // O default no banco preenche as linhas que já existiam quando a coluna foi criada.
+    @Column(nullable = false)
+    @ColumnDefault("true")
+    @Schema(description = "Alterado apenas pelos endpoints de ativar/desativar.", example = "true")
+    private boolean ativa = true;
 }
