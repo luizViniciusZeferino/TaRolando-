@@ -355,3 +355,14 @@ h2 {
     width: 100%;
   }
 }
+
+/* Postagem desativada: some para os clientes, mas o dono ainda a vê esmaecida */
+.postagem-inativa h3,
+.postagem-inativa p {
+  opacity: 0.55;
+}
+
+.etiqueta-inativa {
+  background: var(--fundo);
+  color: var(--texto-fraco);
+}

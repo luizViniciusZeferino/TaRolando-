@@ -6,7 +6,9 @@ import {
   buscarPostagensDoEstabelecimento,
   criarPostagem,
   atualizarPostagem,
-  excluirPostagem
+  excluirPostagem,
+  ativarPostagem,
+  desativarPostagem
 } from '../../api/tarolando'
 import FormPostagem from './FormPostagem'
 
@@ -31,6 +33,8 @@ export default function Painel() {
   // null = formulário fechado; 'nova' = criando; objeto = editando aquela postagem
   const [emEdicao, setEmEdicao] = useState(null)
   const [salvando, setSalvando] = useState(false)
+  // id da postagem cujo ativar/desativar está em andamento, para travar o botão dela
+  const [alternandoId, setAlternandoId] = useState(null)
 
   const tratarErro = useCallback(
     (e) => {
@@ -89,6 +93,22 @@ export default function Painel() {
     }
   }
 
+  async function alternarAtivacao(postagem) {
+    setErro('')
+    setAlternandoId(postagem.id)
+    try {
+      const atualizada = postagem.ativa
+        ? await desativarPostagem(postagem.id)
+        : await ativarPostagem(postagem.id)
+      // O backend devolve a postagem atualizada, então dá para trocar só ela sem recarregar a lista
+      setPostagens((lista) => lista.map((p) => (p.id === atualizada.id ? atualizada : p)))
+    } catch (e) {
+      tratarErro(e)
+    } finally {
+      setAlternandoId(null)
+    }
+  }
+
   async function excluir(postagem) {
     if (!window.confirm(`Excluir a postagem "${postagem.titulo}"?`)) return
 
@@ -143,11 +163,12 @@ export default function Painel() {
 
         <ul className="lista-postagens">
           {postagens.map((p) => (
-            <li key={p.id} className="cartao-postagem">
+            <li key={p.id} className={p.ativa ? 'cartao-postagem' : 'cartao-postagem postagem-inativa'}>
               <div className="info-postagem">
                 <div className="cabecalho-postagem">
                   <h3>{p.titulo}</h3>
                   {p.tipo && <span className="etiqueta">{p.tipo}</span>}
+                  {!p.ativa && <span className="etiqueta etiqueta-inativa">Desativada</span>}
                 </div>
                 <p className="discreto">
                   {formatarData(p.data)} · {formatarHora(p.horaInicio)} às {formatarHora(p.horaFim)}
@@ -158,6 +179,15 @@ export default function Painel() {
               <div className="acoes-postagem">
                 <button type="button" className="botao-secundario" onClick={() => setEmEdicao(p)}>
                   Editar
+                </button>
+                <button
+                  type="button"
+                  className="botao-secundario"
+                  onClick={() => alternarAtivacao(p)}
+                  disabled={alternandoId === p.id}
+                  title={p.ativa ? 'Esconder dos clientes sem excluir' : 'Voltar a mostrar para os clientes'}
+                >
+                  {p.ativa ? 'Desativar' : 'Ativar'}
                 </button>
                 <button type="button" className="botao-secundario botao-perigo" onClick={() => excluir(p)}>
                   Excluir

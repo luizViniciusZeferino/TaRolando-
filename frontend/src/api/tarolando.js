@@ -65,3 +65,12 @@ export function atualizarPostagem(postagem) {
 export function excluirPostagem(id) {
   return requisitar(`/api/postagens/${id}`, { metodo: 'DELETE' })
 }
+
+// Devolvem a postagem já com o novo estado de "ativa"
+export function ativarPostagem(id) {
+  return requisitar(`/api/postagens/${id}/ativar`, { metodo: 'PATCH' })
+}
+
+export function desativarPostagem(id) {
+  return requisitar(`/api/postagens/${id}/desativar`, { metodo: 'PATCH' })
+}
