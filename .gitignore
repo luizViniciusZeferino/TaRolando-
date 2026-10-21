@@ -34,3 +34,6 @@ build/
 
 ### Fotos enviadas pelos usuários ###
 uploads/
+
+### Segredos locais ###
+.env

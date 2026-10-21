@@ -1,5 +1,6 @@
 package org.example.tarolando.Security;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -13,8 +14,13 @@ import io.jsonwebtoken.Claims;
 @Service
 public class JwtService {
 
-    private static final String SECRET = "SUA_CHAVE_SECRETA_BEM_GRANDE_AQUI_32_CHARS+";
-    private final SecretKey key = Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8));
+    private final SecretKey key;
+
+    // A chave vem de JWT_SECRET (ambiente ou .env): quem a conhece consegue forjar tokens,
+    // então ela não pode ficar no código. Com menos de 32 bytes o Keys recusa e a aplicação não sobe.
+    public JwtService(@Value("${tarolando.jwt.secret}") String segredo) {
+        this.key = Keys.hmacShaKeyFor(segredo.getBytes(StandardCharsets.UTF_8));
+    }
 
     public String gerarToken(String email, String role) {
         return Jwts.builder()
