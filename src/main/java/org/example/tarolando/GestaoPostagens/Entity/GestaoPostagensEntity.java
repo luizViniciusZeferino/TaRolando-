@@ -41,8 +41,17 @@ public class GestaoPostagensEntity {
     @Schema(example = "Noite de Karaokê")
     private String titulo;
 
+    // text em vez do varchar(255) padrão, para caber um texto de verdade
+    @Size(max = 2000, message = "descricao deve ter no máximo 2000 caracteres")
+    @Column(columnDefinition = "text")
     @Schema(example = "Entrada gratuita até as 20h")
     private String descricao;
+
+    // Preenchida só pelo endpoint de upload; o PUT da postagem não mexe nela
+    @Column(name = "foto_url")
+    @Schema(description = "Somente leitura: definida pelo upload em /{id}/foto.",
+            example = "/uploads/postagens/5b7a0c3e-2d4f-4c11-8a90-1e2f3a4b5c6d.jpg")
+    private String fotoUrl;
 
     @NotBlank(message = "tipo é obrigatório")
     @Size(max = 60, message = "tipo deve ter no máximo 60 caracteres")

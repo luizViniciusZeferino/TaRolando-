@@ -68,7 +68,8 @@ label {
   color: var(--texto-fraco);
 }
 
-input {
+input,
+textarea {
   display: block;
   width: 100%;
   margin-top: 5px;
@@ -80,7 +81,8 @@ input {
   font-size: 15px;
 }
 
-input:focus {
+input:focus,
+textarea:focus {
   outline: 2px solid var(--destaque);
   outline-offset: -1px;
 }
@@ -365,4 +367,107 @@ h2 {
 .etiqueta-inativa {
   background: var(--fundo);
   color: var(--texto-fraco);
+}
+
+/* --- descrição e foto da postagem --- */
+textarea {
+  font-family: inherit;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.contador {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  text-align: right;
+}
+
+.campo-foto {
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--texto-fraco);
+}
+
+.campo-foto .rotulo {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.previa-foto {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: 200px;
+  margin-bottom: 10px;
+  object-fit: cover;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+}
+
+.acoes-foto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.acoes-foto button {
+  margin: 0;
+}
+
+/* O <input type="file"> nativo fica escondido; o label estilizado é o que se clica */
+.botao-arquivo {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.botao-arquivo:hover {
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.botao-arquivo:focus-within {
+  outline: 2px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+.botao-arquivo input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.foto-postagem {
+  flex-shrink: 0;
+  width: 120px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.cartao-postagem .info-postagem {
+  flex: 1;
+}
+
+/* Mantém as quebras de linha que o estabelecimento digitou */
+.descricao-postagem {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.postagem-inativa .foto-postagem {
+  opacity: 0.55;
+}
+
+@media (max-width: 560px) {
+  .foto-postagem {
+    width: 100%;
+    height: 180px;
+  }
 }

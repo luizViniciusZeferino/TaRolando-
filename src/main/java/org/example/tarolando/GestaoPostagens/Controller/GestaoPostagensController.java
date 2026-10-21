@@ -8,8 +8,10 @@ import org.example.tarolando.Estabelecimento.Entity.EstabelecimentoEntity;
 import org.example.tarolando.Estabelecimento.Service.EstabelecimentoService;
 import org.example.tarolando.GestaoPostagens.Entity.GestaoPostagensEntity;
 import org.example.tarolando.GestaoPostagens.Service.GestaoPostagensService;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.net.URI;
 import java.security.Principal;
@@ -68,6 +70,19 @@ public class GestaoPostagensController {
     @PatchMapping("/{id}/desativar")
     public ResponseEntity<GestaoPostagensEntity> desativarPostagem(@PathVariable UUID id, Principal principal) {
         return ResponseEntity.ok(gestaoPostagensService.alterarAtivacao(id, false, dono(principal)));
+    }
+
+    // multipart/form-data com o arquivo no campo "foto"; substitui a foto anterior, se houver
+    @PostMapping(value = "/{id}/foto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<GestaoPostagensEntity> enviarFoto(@PathVariable UUID id,
+                                                            @RequestPart("foto") MultipartFile foto,
+                                                            Principal principal) {
+        return ResponseEntity.ok(gestaoPostagensService.definirFoto(id, foto, dono(principal)));
+    }
+
+    @DeleteMapping("/{id}/foto")
+    public ResponseEntity<GestaoPostagensEntity> removerFoto(@PathVariable UUID id, Principal principal) {
+        return ResponseEntity.ok(gestaoPostagensService.removerFoto(id, dono(principal)));
     }
 
     @PutMapping("/atualiza/postagem")

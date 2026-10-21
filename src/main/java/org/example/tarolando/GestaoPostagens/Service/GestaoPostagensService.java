@@ -9,6 +9,7 @@ import org.example.tarolando.Estabelecimento.Repository.EstabelecimentoRepositor
 import org.example.tarolando.GestaoPostagens.Entity.GestaoPostagensEntity;
 import org.example.tarolando.GestaoPostagens.Repository.GestaoPostagensRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Optional;
@@ -19,6 +20,7 @@ import java.util.UUID;
 public class GestaoPostagensService {
     private final GestaoPostagensRepository gestaoPostagensRepository;
     private final EstabelecimentoRepository estabelecimentoRepository;
+    private final FotoPostagemStorage fotoPostagemStorage;
 
     public GestaoPostagensEntity criarPostagem(PostagemRequest dados, EstabelecimentoEntity dono) {
         GestaoPostagensEntity postagem = new GestaoPostagensEntity();
@@ -58,8 +60,29 @@ public class GestaoPostagensService {
         return gestaoPostagensRepository.save(postagem);
     }
 
+    /** Troca a foto: a nova é salva antes de apagar a antiga, para não ficar sem nenhuma se o upload falhar. */
+    public GestaoPostagensEntity definirFoto(UUID id, MultipartFile foto, EstabelecimentoEntity dono) {
+        GestaoPostagensEntity postagem = buscarDoDono(id, dono);
+        String fotoAntiga = postagem.getFotoUrl();
+        postagem.setFotoUrl(fotoPostagemStorage.salvar(foto));
+        GestaoPostagensEntity salva = gestaoPostagensRepository.save(postagem);
+        fotoPostagemStorage.apagar(fotoAntiga);
+        return salva;
+    }
+
+    public GestaoPostagensEntity removerFoto(UUID id, EstabelecimentoEntity dono) {
+        GestaoPostagensEntity postagem = buscarDoDono(id, dono);
+        String fotoAntiga = postagem.getFotoUrl();
+        postagem.setFotoUrl(null);
+        GestaoPostagensEntity salva = gestaoPostagensRepository.save(postagem);
+        fotoPostagemStorage.apagar(fotoAntiga);
+        return salva;
+    }
+
     public void deletarPostagemId(UUID id, EstabelecimentoEntity dono) {
-        gestaoPostagensRepository.delete(buscarDoDono(id, dono));
+        GestaoPostagensEntity postagem = buscarDoDono(id, dono);
+        gestaoPostagensRepository.delete(postagem);
+        fotoPostagemStorage.apagar(postagem.getFotoUrl());
     }
 
     /** 404 se a postagem não existe, 403 se existe mas é de outro estabelecimento. */
