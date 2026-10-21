@@ -74,3 +74,13 @@ export function ativarPostagem(id) {
 export function desativarPostagem(id) {
   return requisitar(`/api/postagens/${id}/desativar`, { metodo: 'PATCH' })
 }
+
+export function enviarFotoPostagem(id, arquivo) {
+  const corpo = new FormData()
+  corpo.append('foto', arquivo)
+  return requisitar(`/api/postagens/${id}/foto`, { metodo: 'POST', corpo })
+}
+
+export function removerFotoPostagem(id) {
+  return requisitar(`/api/postagens/${id}/foto`, { metodo: 'DELETE' })
+}

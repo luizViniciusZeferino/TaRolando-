@@ -37,7 +37,9 @@ export class ErroHttp extends Error {
 
 export async function requisitar(caminho, { metodo = 'GET', corpo, autenticado = true } = {}) {
   const headers = {}
-  if (corpo !== undefined) headers['Content-Type'] = 'application/json'
+  // FormData (upload) vai sem Content-Type: o navegador monta o multipart com o boundary
+  const ehFormData = corpo instanceof FormData
+  if (corpo !== undefined && !ehFormData) headers['Content-Type'] = 'application/json'
 
   if (autenticado) {
     const token = lerToken()
@@ -49,7 +51,7 @@ export async function requisitar(caminho, { metodo = 'GET', corpo, autenticado =
     resposta = await fetch(caminho, {
       method: metodo,
       headers,
-      body: corpo === undefined ? undefined : JSON.stringify(corpo)
+      body: corpo === undefined || ehFormData ? corpo : JSON.stringify(corpo)
     })
   } catch {
     throw new ErroHttp('Não foi possível falar com o servidor. Ele está rodando?', 0)

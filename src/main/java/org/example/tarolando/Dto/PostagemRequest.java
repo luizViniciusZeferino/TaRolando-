@@ -23,6 +23,7 @@ public record PostagemRequest(
         @Schema(example = "Noite de Karaokê")
         String titulo,
 
+        @Size(max = 2000, message = "descricao deve ter no máximo 2000 caracteres")
         @Schema(example = "Entrada gratuita até as 20h")
         String descricao,
 

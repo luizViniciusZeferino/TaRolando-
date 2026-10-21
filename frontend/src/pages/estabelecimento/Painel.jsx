@@ -8,7 +8,9 @@ import {
   atualizarPostagem,
   excluirPostagem,
   ativarPostagem,
-  desativarPostagem
+  desativarPostagem,
+  enviarFotoPostagem,
+  removerFotoPostagem
 } from '../../api/tarolando'
 import FormPostagem from './FormPostagem'
 
@@ -75,22 +77,41 @@ export default function Painel() {
     setPostagens(lista ?? [])
   }
 
-  async function salvar(dados) {
+  async function salvar(dados, { foto, removerFoto }) {
     setErro('')
     setSalvando(true)
+    let salva
     try {
-      if (dados.id) {
-        await atualizarPostagem(dados)
-      } else {
-        await criarPostagem(dados)
-      }
-      await recarregarPostagens()
-      setEmEdicao(null)
+      salva = dados.id ? await atualizarPostagem(dados) : await criarPostagem(dados)
     } catch (e) {
       tratarErro(e)
-    } finally {
       setSalvando(false)
+      return
     }
+
+    // A postagem já existe neste ponto: se só a foto falhar, fecha o formulário mesmo assim,
+    // senão um novo "Salvar" de uma postagem nova criaria uma duplicada
+    try {
+      if (foto) {
+        await enviarFotoPostagem(salva.id, foto)
+      } else if (removerFoto && salva.fotoUrl) {
+        await removerFotoPostagem(salva.id)
+      }
+    } catch (e) {
+      if (sessaoInvalida(e.status)) {
+        sair()
+        return
+      }
+      setErro(`A postagem foi salva, mas a foto não: ${e.message}`)
+    }
+
+    try {
+      await recarregarPostagens()
+    } catch (e) {
+      tratarErro(e)
+    }
+    setEmEdicao(null)
+    setSalvando(false)
   }
 
   async function alternarAtivacao(postagem) {
@@ -164,6 +185,7 @@ export default function Painel() {
         <ul className="lista-postagens">
           {postagens.map((p) => (
             <li key={p.id} className={p.ativa ? 'cartao-postagem' : 'cartao-postagem postagem-inativa'}>
+              {p.fotoUrl && <img className="foto-postagem" src={p.fotoUrl} alt={p.titulo} />}
               <div className="info-postagem">
                 <div className="cabecalho-postagem">
                   <h3>{p.titulo}</h3>
@@ -173,7 +195,7 @@ export default function Painel() {
                 <p className="discreto">
                   {formatarData(p.data)} · {formatarHora(p.horaInicio)} às {formatarHora(p.horaFim)}
                 </p>
-                {p.descricao && <p>{p.descricao}</p>}
+                {p.descricao && <p className="descricao-postagem">{p.descricao}</p>}
               </div>
 
               <div className="acoes-postagem">
