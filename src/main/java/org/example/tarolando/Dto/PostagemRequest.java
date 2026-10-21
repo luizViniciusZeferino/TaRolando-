@@ -1,10 +1,13 @@
 package org.example.tarolando.Dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.UUID;
@@ -42,5 +45,10 @@ public record PostagemRequest(
 
         @NotNull(message = "horaFim é obrigatória (formato HH:mm ou HH:mm:ss)")
         @Schema(type = "string", example = "23:30")
-        LocalTime horaFim
+        LocalTime horaFim,
+
+        @DecimalMin(value = "0.00", message = "preco não pode ser negativo")
+        @Digits(integer = 8, fraction = 2, message = "preco deve ter no máximo 2 casas decimais")
+        @Schema(description = "Opcional. 0 = gratuito; ausente = não informado.", example = "25.00")
+        BigDecimal preco
 ) {}

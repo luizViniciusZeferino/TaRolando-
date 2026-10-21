@@ -3,14 +3,19 @@ package org.example.tarolando.GestaoPostagens.Service;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.example.tarolando.Config.AcessoNegadoException;
+import org.example.tarolando.Config.ParametroInvalidoException;
+import org.example.tarolando.Dto.PostagemFiltro;
 import org.example.tarolando.Dto.PostagemRequest;
 import org.example.tarolando.Estabelecimento.Entity.EstabelecimentoEntity;
 import org.example.tarolando.Estabelecimento.Repository.EstabelecimentoRepository;
 import org.example.tarolando.GestaoPostagens.Entity.GestaoPostagensEntity;
 import org.example.tarolando.GestaoPostagens.Repository.GestaoPostagensRepository;
+import org.example.tarolando.GestaoPostagens.Repository.PostagemSpecs;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -30,6 +35,27 @@ public class GestaoPostagensService {
     }
 
     public List<GestaoPostagensEntity> buscarPostagens() {return gestaoPostagensRepository.findByAtivaTrue(); }
+
+    /** Busca pública: só postagens ativas, das mais próximas para as mais distantes. */
+    public List<GestaoPostagensEntity> buscarComFiltros(PostagemFiltro filtro) {
+        if (filtro.de() != null && filtro.ate() != null && filtro.de().isAfter(filtro.ate())) {
+            throw new ParametroInvalidoException("A data inicial ('de') não pode ser depois da final ('ate').");
+        }
+        if (filtro.precoMax() != null && filtro.precoMax().signum() < 0) {
+            throw new ParametroInvalidoException("precoMax não pode ser negativo.");
+        }
+        // Sem nenhuma data, esconde o que já passou: o feed é do que ainda vai rolar
+        if (filtro.de() == null && filtro.ate() == null) {
+            filtro = new PostagemFiltro(filtro.texto(), filtro.estabelecimentoId(), filtro.tipo(),
+                    LocalDate.now(), null, filtro.precoMax());
+        }
+        return gestaoPostagensRepository.findAll(PostagemSpecs.busca(filtro),
+                Sort.by("data", "horaInicio"));
+    }
+
+    public List<String> buscarTipos() {
+        return gestaoPostagensRepository.findTiposDasPostagensAtivas();
+    }
 
     /** O próprio estabelecimento vê também as desativadas; os demais só as ativas. */
     public List<GestaoPostagensEntity> buscarPostagensPorEstabelecimento(UUID estabelecimentoId, String emailLogado) {
@@ -110,5 +136,6 @@ public class GestaoPostagensService {
         postagem.setData(dados.data());
         postagem.setHoraInicio(dados.horaInicio());
         postagem.setHoraFim(dados.horaFim());
+        postagem.setPreco(dados.preco());
     }
 }

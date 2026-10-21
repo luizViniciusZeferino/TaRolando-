@@ -13,16 +13,7 @@ import {
   removerFotoPostagem
 } from '../../api/tarolando'
 import FormPostagem from './FormPostagem'
-
-function formatarData(data) {
-  if (!data) return ''
-  const [ano, mes, dia] = data.split('-')
-  return `${dia}/${mes}/${ano}`
-}
-
-function formatarHora(hora) {
-  return hora ? hora.slice(0, 5) : ''
-}
+import { formatarData, formatarHora, formatarPreco } from '../../utils/formatar'
 
 export default function Painel() {
   const { sair } = useAuth()
@@ -194,6 +185,7 @@ export default function Painel() {
                 </div>
                 <p className="discreto">
                   {formatarData(p.data)} · {formatarHora(p.horaInicio)} às {formatarHora(p.horaFim)}
+                  {formatarPreco(p.preco) && ` · ${formatarPreco(p.preco)}`}
                 </p>
                 {p.descricao && <p className="descricao-postagem">{p.descricao}</p>}
               </div>

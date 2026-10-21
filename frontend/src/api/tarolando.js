@@ -84,3 +84,20 @@ export function enviarFotoPostagem(id, arquivo) {
 export function removerFotoPostagem(id) {
   return requisitar(`/api/postagens/${id}/foto`, { metodo: 'DELETE' })
 }
+
+// Feed do cliente: só postagens ativas; filtros vazios são ignorados
+export function buscarPostagens({ texto, estabelecimentoId, tipo, de, ate, precoMax } = {}) {
+  const params = new URLSearchParams()
+  if (texto?.trim()) params.set('texto', texto.trim())
+  if (estabelecimentoId) params.set('estabelecimentoId', estabelecimentoId)
+  if (tipo) params.set('tipo', tipo)
+  if (de) params.set('de', de)
+  if (ate) params.set('ate', ate)
+  if (precoMax !== undefined && precoMax !== null) params.set('precoMax', precoMax)
+  const consulta = params.toString()
+  return requisitar(`/api/postagens/busca${consulta ? `?${consulta}` : ''}`)
+}
+
+export function buscarTiposPostagem() {
+  return requisitar('/api/postagens/tipos')
+}

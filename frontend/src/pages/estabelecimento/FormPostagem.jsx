@@ -12,7 +12,7 @@ function paraCampoHora(hora) {
 
 function valoresIniciais(postagem) {
   if (!postagem) {
-    return { titulo: '', descricao: '', tipo: '', data: '', horaInicio: '', horaFim: '' }
+    return { titulo: '', descricao: '', tipo: '', data: '', horaInicio: '', horaFim: '', preco: '' }
   }
   return {
     titulo: postagem.titulo ?? '',
@@ -20,7 +20,8 @@ function valoresIniciais(postagem) {
     tipo: postagem.tipo ?? '',
     data: postagem.data ?? '',
     horaInicio: paraCampoHora(postagem.horaInicio),
-    horaFim: paraCampoHora(postagem.horaFim)
+    horaFim: paraCampoHora(postagem.horaFim),
+    preco: postagem.preco ?? ''
   }
 }
 
@@ -85,7 +86,9 @@ export default function FormPostagem({ postagem, onSalvar, onCancelar, salvando 
     setErro('')
     // No PUT o id é obrigatório; no POST ele nem vai no corpo.
     // A foto vai à parte porque o backend recebe ela num endpoint multipart próprio.
-    const dados = postagem ? { ...form, id: postagem.id } : form
+    // Campo de preço vazio = não informado (null); "0" = gratuito
+    const corpo = { ...form, preco: form.preco === '' ? null : Number(form.preco) }
+    const dados = postagem ? { ...corpo, id: postagem.id } : corpo
     onSalvar(dados, { foto: novaFoto, removerFoto: removerFotoAtual && !novaFoto })
   }
 
@@ -163,7 +166,21 @@ export default function FormPostagem({ postagem, onSalvar, onCancelar, salvando 
           Término
           <input type="time" value={form.horaFim} onChange={alterar('horaFim')} required />
         </label>
+
+        <label>
+          Preço (R$)
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            inputMode="decimal"
+            value={form.preco}
+            onChange={alterar('preco')}
+            placeholder="0 = gratuito"
+          />
+        </label>
       </div>
+      <p className="discreto dica-campo">Deixe o preço vazio se não quiser informar.</p>
 
       <div className="acoes-form">
         <button type="submit" disabled={salvando}>

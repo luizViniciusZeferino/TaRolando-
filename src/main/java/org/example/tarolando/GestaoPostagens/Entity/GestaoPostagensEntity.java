@@ -3,6 +3,8 @@ package org.example.tarolando.GestaoPostagens.Entity;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -10,6 +12,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.ColumnDefault;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.UUID;
@@ -73,6 +76,13 @@ public class GestaoPostagensEntity {
     @Column(name = "hora_fim", nullable = false)
     @Schema(type = "string", example = "23:30:00")
     private LocalTime horaFim;
+
+    // null = preço não informado; 0 = gratuito
+    @DecimalMin(value = "0.00", message = "preco não pode ser negativo")
+    @Digits(integer = 8, fraction = 2, message = "preco deve ter no máximo 2 casas decimais")
+    @Column(precision = 10, scale = 2)
+    @Schema(description = "Opcional. 0 = gratuito; ausente = não informado.", example = "25.00")
+    private BigDecimal preco;
 
     // Postagem desativada some das listagens públicas, mas continua visível para o dono.
     // O default no banco preenche as linhas que já existiam quando a coluna foi criada.
