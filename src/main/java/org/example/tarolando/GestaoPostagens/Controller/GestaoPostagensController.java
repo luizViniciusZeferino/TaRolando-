@@ -26,19 +26,21 @@ public class GestaoPostagensController {
     private final EstabelecimentoService estabelecimentoService;
 
     // Leitura é livre para qualquer usuário autenticado: o cliente precisa ver os eventos.
-    // Sem o parâmetro devolve todas; com ele, só as do estabelecimento informado
+    // Sem o parâmetro devolve todas as ativas; com ele, só as do estabelecimento informado
+    // (incluindo as desativadas, se quem consulta for o próprio estabelecimento)
     @GetMapping("/postagens")
     public ResponseEntity<List<GestaoPostagensEntity>> buscarTodasPostagens(
-            @RequestParam(required = false) UUID estabelecimentoId) {
+            @RequestParam(required = false) UUID estabelecimentoId, Principal principal) {
         if (estabelecimentoId == null) {
             return ResponseEntity.ok(gestaoPostagensService.buscarPostagens());
         }
-        return ResponseEntity.ok(gestaoPostagensService.buscarPostagensPorEstabelecimento(estabelecimentoId));
+        return ResponseEntity.ok(gestaoPostagensService.buscarPostagensPorEstabelecimento(
+                estabelecimentoId, principal.getName()));
     }
 
     @GetMapping("/postagem/{id}")
-    public ResponseEntity<GestaoPostagensEntity> buscarTodasPostagensId(@PathVariable UUID id) {
-        return gestaoPostagensService.buscarPostagensId(id)
+    public ResponseEntity<GestaoPostagensEntity> buscarTodasPostagensId(@PathVariable UUID id, Principal principal) {
+        return gestaoPostagensService.buscarPostagensId(id, principal.getName())
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -56,6 +58,16 @@ public class GestaoPostagensController {
     public ResponseEntity<Void> deletarPostagem(@PathVariable UUID id, Principal principal) {
         gestaoPostagensService.deletarPostagemId(id, dono(principal));
         return ResponseEntity.noContent().build(); // noContent = status 204 (requisição sucedida sem corpo da resposta)
+    }
+
+    @PatchMapping("/{id}/ativar")
+    public ResponseEntity<GestaoPostagensEntity> ativarPostagem(@PathVariable UUID id, Principal principal) {
+        return ResponseEntity.ok(gestaoPostagensService.alterarAtivacao(id, true, dono(principal)));
+    }
+
+    @PatchMapping("/{id}/desativar")
+    public ResponseEntity<GestaoPostagensEntity> desativarPostagem(@PathVariable UUID id, Principal principal) {
+        return ResponseEntity.ok(gestaoPostagensService.alterarAtivacao(id, false, dono(principal)));
     }
 
     @PutMapping("/atualiza/postagem")

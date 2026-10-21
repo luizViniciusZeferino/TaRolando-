@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.tarolando.Config.AcessoNegadoException;
 import org.example.tarolando.Dto.PostagemRequest;
 import org.example.tarolando.Estabelecimento.Entity.EstabelecimentoEntity;
+import org.example.tarolando.Estabelecimento.Repository.EstabelecimentoRepository;
 import org.example.tarolando.GestaoPostagens.Entity.GestaoPostagensEntity;
 import org.example.tarolando.GestaoPostagens.Repository.GestaoPostagensRepository;
 import org.springframework.stereotype.Service;
@@ -17,8 +18,8 @@ import java.util.UUID;
 @Service
 public class GestaoPostagensService {
     private final GestaoPostagensRepository gestaoPostagensRepository;
+    private final EstabelecimentoRepository estabelecimentoRepository;
 
-    /** O dono vem do token, nunca do corpo: o estabelecimento só publica em nome próprio. */
     public GestaoPostagensEntity criarPostagem(PostagemRequest dados, EstabelecimentoEntity dono) {
         GestaoPostagensEntity postagem = new GestaoPostagensEntity();
         copiarCampos(dados, postagem);
@@ -26,23 +27,34 @@ public class GestaoPostagensService {
         return gestaoPostagensRepository.save(postagem);
     }
 
-    public List<GestaoPostagensEntity> buscarPostagens() {return gestaoPostagensRepository.findAll(); }
+    public List<GestaoPostagensEntity> buscarPostagens() {return gestaoPostagensRepository.findByAtivaTrue(); }
 
-    public List<GestaoPostagensEntity> buscarPostagensPorEstabelecimento(UUID estabelecimentoId) {
-        return gestaoPostagensRepository.findByEstabelecimentoId(estabelecimentoId);
+    /** O próprio estabelecimento vê também as desativadas; os demais só as ativas. */
+    public List<GestaoPostagensEntity> buscarPostagensPorEstabelecimento(UUID estabelecimentoId, String emailLogado) {
+        if (ehDono(estabelecimentoId, emailLogado)) {
+            return gestaoPostagensRepository.findByEstabelecimentoId(estabelecimentoId);
+        }
+        return gestaoPostagensRepository.findByEstabelecimentoIdAndAtivaTrue(estabelecimentoId);
     }
 
-    public Optional<GestaoPostagensEntity> buscarPostagensId(UUID id){
-        return gestaoPostagensRepository.findById(id);
+    /** Postagem desativada responde 404 para quem não é o dono. */
+    public Optional<GestaoPostagensEntity> buscarPostagensId(UUID id, String emailLogado){
+        return gestaoPostagensRepository.findById(id)
+                .filter(p -> p.isAtiva() || ehDono(p.getEstabelecimento().getId(), emailLogado));
     }
 
-    /** PUT exige um id existente e que a postagem pertença a quem está editando. */
     public GestaoPostagensEntity atualizarPostagem(PostagemRequest dados, EstabelecimentoEntity dono) {
         if (dados.id() == null) {
             throw new EntityNotFoundException("Informe o id da postagem que deseja atualizar.");
         }
         GestaoPostagensEntity postagem = buscarDoDono(dados.id(), dono);
         copiarCampos(dados, postagem);
+        return gestaoPostagensRepository.save(postagem);
+    }
+
+    public GestaoPostagensEntity alterarAtivacao(UUID id, boolean ativa, EstabelecimentoEntity dono) {
+        GestaoPostagensEntity postagem = buscarDoDono(id, dono);
+        postagem.setAtiva(ativa);
         return gestaoPostagensRepository.save(postagem);
     }
 
@@ -60,6 +72,12 @@ public class GestaoPostagensService {
             throw new AcessoNegadoException("Esta postagem pertence a outro estabelecimento.");
         }
         return postagem;
+    }
+
+    private boolean ehDono(UUID estabelecimentoId, String emailLogado) {
+        return estabelecimentoRepository.findByEmail(emailLogado)
+                .map(e -> e.getId().equals(estabelecimentoId))
+                .orElse(false);
     }
 
     private void copiarCampos(PostagemRequest dados, GestaoPostagensEntity postagem) {

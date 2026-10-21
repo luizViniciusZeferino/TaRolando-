@@ -13,6 +13,10 @@ public interface GestaoPostagensRepository extends JpaRepository<GestaoPostagens
 
     List<GestaoPostagensEntity> findByEstabelecimentoId(UUID estabelecimentoId);
 
+    List<GestaoPostagensEntity> findByAtivaTrue();
+
+    List<GestaoPostagensEntity> findByEstabelecimentoIdAndAtivaTrue(UUID estabelecimentoId);
+
 
 
 
