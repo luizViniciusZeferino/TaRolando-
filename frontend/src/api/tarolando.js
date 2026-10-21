@@ -28,10 +28,10 @@ export function loginEstabelecimento(email, senha) {
 }
 
 export function cadastrarEstabelecimento(dados) {
-  const { nome, email, senha, endereco, telefone, categoria, fotoUrl } = dados
+  const { nome, email, senha, endereco, telefone, categoria } = dados
   return requisitar('/auth/estabelecimento/register', {
     metodo: 'POST',
-    corpo: { nome, email, senhaHash: senha, endereco, telefone, categoria, fotoUrl },
+    corpo: { nome, email, senhaHash: senha, endereco, telefone, categoria },
     autenticado: false
   })
 }
