@@ -79,8 +79,8 @@ public class ApiExceptionHandler {
                 .body(corpoBase(HttpStatus.FORBIDDEN, ex.getMessage()));
     }
 
-    @ExceptionHandler(ArquivoInvalidoException.class)
-    public ResponseEntity<Map<String, Object>> tratarArquivoInvalido(ArquivoInvalidoException ex) {
+    @ExceptionHandler({ArquivoInvalidoException.class, ParametroInvalidoException.class})
+    public ResponseEntity<Map<String, Object>> tratarRequisicaoInvalida(RuntimeException ex) {
         return ResponseEntity.badRequest().body(corpoBase(HttpStatus.BAD_REQUEST, ex.getMessage()));
     }
 

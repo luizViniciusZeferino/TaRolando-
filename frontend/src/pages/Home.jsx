@@ -1,20 +1,42 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
-import { buscarEstabelecimentos } from '../api/tarolando'
+import { buscarEstabelecimentos, buscarPostagens, buscarTiposPostagem } from '../api/tarolando'
 import { sessaoInvalida } from '../api/http'
+import BarraPesquisa from '../components/BarraPesquisa'
+import { formatarData, formatarHora, formatarPreco } from '../utils/formatar'
+
+const SEM_FILTROS = { texto: '', estabelecimento: null, tipo: null, data: null, preco: null }
+
+// Espera o usuário parar de digitar antes de buscar, para não disparar uma requisição por tecla
+function useAtrasado(valor, ms) {
+  const [atrasado, setAtrasado] = useState(valor)
+  useEffect(() => {
+    const t = setTimeout(() => setAtrasado(valor), ms)
+    return () => clearTimeout(t)
+  }, [valor, ms])
+  return atrasado
+}
 
 export default function Home() {
   const { sair } = useAuth()
   const [estabelecimentos, setEstabelecimentos] = useState([])
-  const [carregando, setCarregando] = useState(true)
+  const [tipos, setTipos] = useState([])
+  const [carregandoLugares, setCarregandoLugares] = useState(true)
+
+  const [filtros, setFiltros] = useState(SEM_FILTROS)
+  const textoAtrasado = useAtrasado(filtros.texto, 300)
+  const [postagens, setPostagens] = useState([])
+  const [carregandoPostagens, setCarregandoPostagens] = useState(true)
   const [erro, setErro] = useState('')
 
   useEffect(() => {
     let ativo = true
 
-    buscarEstabelecimentos()
-      .then((lista) => {
-        if (ativo) setEstabelecimentos(lista ?? [])
+    Promise.all([buscarEstabelecimentos(), buscarTiposPostagem()])
+      .then(([lugares, listaTipos]) => {
+        if (!ativo) return
+        setEstabelecimentos(lugares ?? [])
+        setTipos(listaTipos ?? [])
       })
       .catch((e) => {
         if (!ativo) return
@@ -27,13 +49,53 @@ export default function Home() {
         setErro(e.message)
       })
       .finally(() => {
-        if (ativo) setCarregando(false)
+        if (ativo) setCarregandoLugares(false)
       })
 
     return () => {
       ativo = false
     }
   }, [sair])
+
+  // Refaz a busca a cada mudança de filtro. O `ativo` descarta respostas de buscas
+  // antigas que cheguem depois da mais nova (ex.: digitação rápida).
+  const { estabelecimento, tipo, data, preco } = filtros
+  useEffect(() => {
+    let ativo = true
+    setCarregandoPostagens(true)
+
+    buscarPostagens({
+      texto: textoAtrasado,
+      estabelecimentoId: estabelecimento?.id,
+      tipo,
+      de: data?.de,
+      ate: data?.ate,
+      precoMax: preco?.max
+    })
+      .then((lista) => {
+        if (!ativo) return
+        setPostagens(lista ?? [])
+        setErro('')
+      })
+      .catch((e) => {
+        if (!ativo) return
+        if (sessaoInvalida(e.status)) {
+          sair()
+          return
+        }
+        setErro(e.message)
+      })
+      .finally(() => {
+        if (ativo) setCarregandoPostagens(false)
+      })
+
+    return () => {
+      ativo = false
+    }
+  }, [textoAtrasado, estabelecimento, tipo, data, preco, sair])
+
+  const temFiltro =
+    filtros.texto.trim() !== '' || filtros.estabelecimento || filtros.tipo || filtros.data || filtros.preco
 
   return (
     <div className="pagina">
@@ -45,11 +107,62 @@ export default function Home() {
       </header>
 
       <main>
+        <div className="cabecalho-secao">
+          <h2>O que tá rolando</h2>
+          {temFiltro && (
+            <button type="button" className="botao-link" onClick={() => setFiltros(SEM_FILTROS)}>
+              Limpar filtros
+            </button>
+          )}
+        </div>
+
+        <BarraPesquisa filtros={filtros} onChange={setFiltros} estabelecimentos={estabelecimentos} tipos={tipos} />
+
+        {erro && <p className="alerta">{erro}</p>}
+
+        {/* aria-live avisa leitores de tela quando o resultado muda */}
+        <p className="aviso resumo-busca" aria-live="polite">
+          {carregandoPostagens
+            ? 'Buscando...'
+            : postagens.length === 0
+              ? temFiltro
+                ? 'Nada encontrado com esses filtros.'
+                : 'Nenhuma postagem por enquanto. Volte mais tarde!'
+              : `${postagens.length} ${postagens.length === 1 ? 'postagem' : 'postagens'}`}
+        </p>
+
+        <ul className={carregandoPostagens ? 'feed feed-carregando' : 'feed'}>
+          {postagens.map((p) => (
+            <li key={p.id} className="cartao-feed">
+              {p.fotoUrl ? (
+                <img src={p.fotoUrl} alt={p.titulo} loading="lazy" />
+              ) : (
+                <div className="foto-vazia">sem foto</div>
+              )}
+              <div className="corpo-feed">
+                <div className="cabecalho-postagem">
+                  {p.tipo && <span className="etiqueta">{p.tipo}</span>}
+                  {formatarPreco(p.preco) && (
+                    <span className={Number(p.preco) === 0 ? 'preco preco-gratis' : 'preco'}>
+                      {formatarPreco(p.preco)}
+                    </span>
+                  )}
+                </div>
+                <h3>{p.titulo}</h3>
+                <p className="local-feed">{p.estabelecimento?.nome}</p>
+                <p className="discreto">
+                  {formatarData(p.data)} · {formatarHora(p.horaInicio)} às {formatarHora(p.horaFim)}
+                </p>
+                {p.descricao && <p className="descricao-feed">{p.descricao}</p>}
+              </div>
+            </li>
+          ))}
+        </ul>
+
         <h2>Estabelecimentos</h2>
 
-        {carregando && <p className="aviso">Carregando...</p>}
-        {erro && <p className="alerta">{erro}</p>}
-        {!carregando && !erro && estabelecimentos.length === 0 && (
+        {carregandoLugares && <p className="aviso">Carregando...</p>}
+        {!carregandoLugares && !erro && estabelecimentos.length === 0 && (
           <p className="aviso">Nenhum estabelecimento cadastrado ainda.</p>
         )}
 
