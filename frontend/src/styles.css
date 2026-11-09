@@ -798,3 +798,11 @@ textarea {
 .previa-foto.foto-vazia {
   display: grid;
 }
+
+/* Nome do estabelecimento embaixo da logo, no topo do painel */
+.nome-estabelecimento {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--texto);
+}
