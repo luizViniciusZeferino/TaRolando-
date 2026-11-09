@@ -61,14 +61,16 @@ public class EstabelecimentoController {
         return ResponseEntity.created(location).body(estabelecimentoEntity);
     }
 
+    // Só o próprio estabelecimento logado pode se excluir ou se atualizar (403 para os demais)
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletarEstabelecimento(@PathVariable UUID id) {
-        estabelecimentoService.deletarEstabelecimentoId(id);
+    public ResponseEntity<Void> deletarEstabelecimento(@PathVariable UUID id, Principal principal) {
+        estabelecimentoService.deletarEstabelecimentoId(id, principal.getName());
         return ResponseEntity.noContent().build(); // noContent = status 204 (requisição sucedida sem corpo da resposta)
     }
 
     @PutMapping("/atualiza/estabelecimentos")
-    public ResponseEntity<EstabelecimentoEntity> atualizarEstabelecimento (@Valid @RequestBody EstabelecimentoEntity estabelecimento) {
-        return ResponseEntity.ok(estabelecimentoService.atulizarEstabelecimento(estabelecimento));
+    public ResponseEntity<EstabelecimentoEntity> atualizarEstabelecimento (@Valid @RequestBody EstabelecimentoEntity estabelecimento,
+                                                                           Principal principal) {
+        return ResponseEntity.ok(estabelecimentoService.atulizarEstabelecimento(estabelecimento, principal.getName()));
     }
 }
