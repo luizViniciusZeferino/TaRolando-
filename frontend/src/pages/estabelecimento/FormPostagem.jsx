@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import Foto from '../../components/Foto'
+import { TIPOS_FOTO, validarFoto } from '../../utils/foto'
 
-// Mesmos limites do backend (PostagemRequest e FotoPostagemStorage)
+// Mesmo limite do backend (PostagemRequest)
 const LIMITE_DESCRICAO = 2000
-const TIPOS_FOTO = ['image/jpeg', 'image/png', 'image/webp']
-const TAMANHO_MAXIMO_FOTO = 5 * 1024 * 1024
 
 // O backend devolve hora como HH:mm:ss; o <input type="time"> quer HH:mm
 function paraCampoHora(hora) {
@@ -55,12 +54,9 @@ export default function FormPostagem({ postagem, onSalvar, onCancelar, salvando 
     evento.target.value = ''
     if (!arquivo) return
 
-    if (!TIPOS_FOTO.includes(arquivo.type)) {
-      setErro('A foto precisa ser JPG, PNG ou WEBP.')
-      return
-    }
-    if (arquivo.size > TAMANHO_MAXIMO_FOTO) {
-      setErro('A foto deve ter no máximo 5 MB.')
+    const problema = validarFoto(arquivo)
+    if (problema) {
+      setErro(problema)
       return
     }
     setErro('')

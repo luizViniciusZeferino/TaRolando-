@@ -5,8 +5,10 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.tarolando.Estabelecimento.Entity.EstabelecimentoEntity;
 import org.example.tarolando.Estabelecimento.Service.EstabelecimentoService;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.net.URI;
 import java.security.Principal;
@@ -32,6 +34,17 @@ public class EstabelecimentoController {
     @GetMapping("/me")
     public ResponseEntity<EstabelecimentoEntity> buscarEstabelecimentoLogado(Principal principal) {
         return ResponseEntity.ok(estabelecimentoService.buscarEstabelecimentoLogado(principal.getName()));
+    }
+
+    // multipart/form-data com o arquivo no campo "foto"; substitui a foto anterior, se houver
+    @PostMapping(value = "/me/foto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<EstabelecimentoEntity> enviarFoto(@RequestPart("foto") MultipartFile foto, Principal principal) {
+        return ResponseEntity.ok(estabelecimentoService.definirFoto(principal.getName(), foto));
+    }
+
+    @DeleteMapping("/me/foto")
+    public ResponseEntity<EstabelecimentoEntity> removerFoto(Principal principal) {
+        return ResponseEntity.ok(estabelecimentoService.removerFoto(principal.getName()));
     }
 
     @GetMapping("/estabelecimentos/{id}")

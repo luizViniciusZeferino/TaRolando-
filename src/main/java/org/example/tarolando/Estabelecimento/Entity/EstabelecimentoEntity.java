@@ -60,8 +60,12 @@ public class EstabelecimentoEntity {
     @Schema(example = "bar")
     private String categoria;
 
+    // Preenchida só pelo upload em /me/foto; cadastro e PUT ignoram o que vier no corpo
     @Column(name = "foto_url")
-    @Schema(example = "https://exemplo.com/fotos/bar-do-ze.jpg")
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY,
+            description = "Somente leitura: definida pelo upload em /api/estabelecimentos/me/foto.",
+            example = "https://fpdqrinichsydlrqoejd.supabase.co/storage/v1/object/public/fotos/estabelecimentos/9c4c8f52-1f1d-4a3a-9f10-6a2f6b6f4d21.jpg")
     private String fotoUrl;
 
     @Column(name = "criado_em")

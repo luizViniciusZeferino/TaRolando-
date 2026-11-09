@@ -1,4 +1,4 @@
-package org.example.tarolando.GestaoPostagens.Service;
+package org.example.tarolando.Storage;
 
 import lombok.extern.slf4j.Slf4j;
 import org.example.tarolando.Config.ArquivoInvalidoException;
@@ -15,17 +15,22 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
- * Guarda as fotos das postagens num bucket público do Supabase Storage.
- * Assim a URL salva no banco funciona em qualquer máquina, e não só na de quem
- * subiu a foto (antes os arquivos ficavam numa pasta local fora do git).
+ * Guarda as fotos (postagens e estabelecimentos) num bucket público do Supabase Storage,
+ * cada tipo numa pasta própria dentro do bucket. Assim a URL salva no banco funciona
+ * em qualquer máquina, e não só na de quem subiu a foto.
  * O nome do arquivo é sempre gerado aqui e a extensão sai do tipo validado,
  * então nada do que o usuário manda vira caminho ou extensão no bucket.
  */
 @Slf4j
 @Service
-public class FotoPostagemStorage {
+public class FotoStorage {
+
+    public static final String PASTA_POSTAGENS = "postagens";
+    public static final String PASTA_ESTABELECIMENTOS = "estabelecimentos";
 
     private static final Map<String, String> EXTENSOES = Map.of(
             "image/jpeg", "jpg",
@@ -33,13 +38,17 @@ public class FotoPostagemStorage {
             "image/webp", "webp"
     );
 
+    // Só aceita apagar caminhos no formato que o salvar() gera: <pasta>/<uuid>.<extensão>
+    private static final Pattern CAMINHO_GERADO =
+            Pattern.compile("(postagens|estabelecimentos)/([0-9a-f-]{36}\\.(jpg|png|webp))");
+
     private final RestClient supabase;
     private final String bucket;
     private final String prefixoUrlPublica;
 
-    public FotoPostagemStorage(@Value("${tarolando.supabase.url}") String urlSupabase,
-                               @Value("${tarolando.supabase.service-key}") String chaveServico,
-                               @Value("${tarolando.supabase.bucket:postagens}") String bucket) {
+    public FotoStorage(@Value("${tarolando.supabase.url}") String urlSupabase,
+                       @Value("${tarolando.supabase.service-key}") String chaveServico,
+                       @Value("${tarolando.supabase.bucket:fotos}") String bucket) {
         String base = urlSupabase.endsWith("/") ? urlSupabase.substring(0, urlSupabase.length() - 1) : urlSupabase;
         this.bucket = bucket;
         this.prefixoUrlPublica = base + "/storage/v1/object/public/" + bucket + "/";
@@ -51,8 +60,8 @@ public class FotoPostagemStorage {
         garantirBucket();
     }
 
-    /** Salva a imagem e devolve a URL pública dela. */
-    public String salvar(MultipartFile arquivo) {
+    /** Salva a imagem na pasta indicada ({@link #PASTA_POSTAGENS} ou {@link #PASTA_ESTABELECIMENTOS}) e devolve a URL pública dela. */
+    public String salvar(MultipartFile arquivo, String pasta) {
         if (arquivo == null || arquivo.isEmpty()) {
             throw new ArquivoInvalidoException("Envie um arquivo de imagem no campo 'foto'.");
         }
@@ -64,7 +73,7 @@ public class FotoPostagemStorage {
         String nome = UUID.randomUUID() + "." + extensao;
         try {
             supabase.post()
-                    .uri("/object/{bucket}/{nome}", bucket, nome)
+                    .uri("/object/{bucket}/{pasta}/{nome}", bucket, pasta, nome)
                     .contentType(MediaType.parseMediaType(arquivo.getContentType()))
                     .body(arquivo.getBytes())
                     .retrieve()
@@ -72,7 +81,7 @@ public class FotoPostagemStorage {
         } catch (IOException | RestClientException e) {
             throw new IllegalStateException("Falha ao salvar a foto.", e);
         }
-        return prefixoUrlPublica + nome;
+        return prefixoUrlPublica + pasta + "/" + nome;
     }
 
     /** Apaga o arquivo de uma URL gerada por {@link #salvar}; ignora nulo ou URL de fora. */
@@ -80,18 +89,18 @@ public class FotoPostagemStorage {
         if (fotoUrl == null || !fotoUrl.startsWith(prefixoUrlPublica)) {
             return;
         }
-        String nome = fotoUrl.substring(prefixoUrlPublica.length());
-        if (nome.isEmpty() || nome.contains("/")) {
+        Matcher caminho = CAMINHO_GERADO.matcher(fotoUrl.substring(prefixoUrlPublica.length()));
+        if (!caminho.matches()) {
             return;
         }
         try {
             supabase.delete()
-                    .uri("/object/{bucket}/{nome}", bucket, nome)
+                    .uri("/object/{bucket}/{pasta}/{nome}", bucket, caminho.group(1), caminho.group(2))
                     .retrieve()
                     .toBodilessEntity();
         } catch (RestClientException e) {
             // Arquivo órfão no bucket não quebra nada para o usuário; não vale falhar a requisição
-            log.warn("Não foi possível apagar a foto {} do Supabase Storage", nome, e);
+            log.warn("Não foi possível apagar a foto {} do Supabase Storage", caminho.group(), e);
         }
     }
 

@@ -53,7 +53,7 @@ public class GestaoPostagensEntity {
     // Preenchida só pelo endpoint de upload; o PUT da postagem não mexe nela
     @Column(name = "foto_url")
     @Schema(description = "Somente leitura: definida pelo upload em /{id}/foto.",
-            example = "https://fpdqrinichsydlrqoejd.supabase.co/storage/v1/object/public/postagens/5b7a0c3e-2d4f-4c11-8a90-1e2f3a4b5c6d.jpg")
+            example = "https://fpdqrinichsydlrqoejd.supabase.co/storage/v1/object/public/fotos/postagens/5b7a0c3e-2d4f-4c11-8a90-1e2f3a4b5c6d.jpg")
     private String fotoUrl;
 
     @NotBlank(message = "tipo é obrigatório")
