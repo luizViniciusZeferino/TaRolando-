@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Foto from '../../components/Foto'
 
 // Mesmos limites do backend (PostagemRequest e FotoPostagemStorage)
 const LIMITE_DESCRICAO = 2000
@@ -119,11 +120,7 @@ export default function FormPostagem({ postagem, onSalvar, onCancelar, salvando 
 
       <div className="campo-foto">
         <span className="rotulo">Foto</span>
-        {fotoExibida ? (
-          <img className="previa-foto" src={fotoExibida} alt="Prévia da foto da postagem" />
-        ) : (
-          <div className="previa-foto foto-vazia">sem foto</div>
-        )}
+        <Foto className="previa-foto" src={fotoExibida} alt="Prévia da foto da postagem" />
         <div className="acoes-foto">
           <label className="botao-secundario botao-arquivo">
             {fotoExibida ? 'Trocar foto' : 'Escolher foto'}

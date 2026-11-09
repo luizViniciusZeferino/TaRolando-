@@ -3,6 +3,7 @@ import { useAuth } from '../auth/AuthContext'
 import { buscarEstabelecimentos, buscarPostagens, buscarTiposPostagem } from '../api/tarolando'
 import { sessaoInvalida } from '../api/http'
 import BarraPesquisa from '../components/BarraPesquisa'
+import Foto from '../components/Foto'
 import { formatarData, formatarHora, formatarPreco } from '../utils/formatar'
 
 const SEM_FILTROS = { texto: '', estabelecimento: null, tipo: null, data: null, preco: null }
@@ -134,11 +135,7 @@ export default function Home() {
         <ul className={carregandoPostagens ? 'feed feed-carregando' : 'feed'}>
           {postagens.map((p) => (
             <li key={p.id} className="cartao-feed">
-              {p.fotoUrl ? (
-                <img src={p.fotoUrl} alt={p.titulo} loading="lazy" />
-              ) : (
-                <div className="foto-vazia">sem foto</div>
-              )}
+              <Foto src={p.fotoUrl} alt={p.titulo} loading="lazy" />
               <div className="corpo-feed">
                 <div className="cabecalho-postagem">
                   {p.tipo && <span className="etiqueta">{p.tipo}</span>}
@@ -169,11 +166,7 @@ export default function Home() {
         <ul className="grade">
           {estabelecimentos.map((e) => (
             <li key={e.id} className="cartao-lugar">
-              {e.fotoUrl ? (
-                <img src={e.fotoUrl} alt={e.nome} />
-              ) : (
-                <div className="foto-vazia">sem foto</div>
-              )}
+              <Foto src={e.fotoUrl} alt={e.nome} />
               <div className="corpo-lugar">
                 <h3>{e.nome}</h3>
                 {e.categoria && <span className="etiqueta">{e.categoria}</span>}

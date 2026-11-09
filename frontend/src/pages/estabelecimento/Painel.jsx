@@ -13,6 +13,7 @@ import {
   removerFotoPostagem
 } from '../../api/tarolando'
 import FormPostagem from './FormPostagem'
+import Foto from '../../components/Foto'
 import { formatarData, formatarHora, formatarPreco } from '../../utils/formatar'
 
 export default function Painel() {
@@ -176,7 +177,7 @@ export default function Painel() {
         <ul className="lista-postagens">
           {postagens.map((p) => (
             <li key={p.id} className={p.ativa ? 'cartao-postagem' : 'cartao-postagem postagem-inativa'}>
-              {p.fotoUrl && <img className="foto-postagem" src={p.fotoUrl} alt={p.titulo} />}
+              {p.fotoUrl && <Foto className="foto-postagem" src={p.fotoUrl} alt={p.titulo} />}
               <div className="info-postagem">
                 <div className="cabecalho-postagem">
                   <h3>{p.titulo}</h3>
