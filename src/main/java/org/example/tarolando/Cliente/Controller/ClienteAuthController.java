@@ -1,5 +1,6 @@
 package org.example.tarolando.Cliente.Controller;
 
+import jakarta.validation.Valid;
 import org.example.tarolando.Cliente.Entity.ClienteEntity;
 import org.example.tarolando.Cliente.Repository.ClienteRepository;
 import org.example.tarolando.Dto.LoginRequest;
@@ -10,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.Map;
 
 @RestController
@@ -22,7 +24,11 @@ public class ClienteAuthController {
     private final JwtService jwtService;
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody ClienteEntity dados) {
+    public ResponseEntity<?> register(@Valid @RequestBody ClienteEntity dados) {
+        // Cadastro sempre cria: sem descartar o id do corpo, mandar o id de uma conta
+        // existente fazia o save() sobrescrever email e senha dela, sem precisar de login
+        dados.setId(null);
+        dados.setCriadoEm(LocalDateTime.now());
         dados.setSenhaHash(passwordEncoder.encode(dados.getSenhaHash()));
         ClienteEntity salvo = clienteRepository.save(dados);
         return ResponseEntity.ok(salvo);

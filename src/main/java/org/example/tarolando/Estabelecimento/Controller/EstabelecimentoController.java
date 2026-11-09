@@ -10,7 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.net.URI;
 import java.security.Principal;
 import java.util.List;
 import java.util.UUID;
@@ -52,13 +51,6 @@ public class EstabelecimentoController {
         return estabelecimentoService.buscarEstabelecimentoId(id)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
-    }
-
-    @PostMapping("/estabelecimento")
-    public ResponseEntity<EstabelecimentoEntity> criarEstabelecimento(@Valid @RequestBody EstabelecimentoEntity estabelecimento) {
-        EstabelecimentoEntity estabelecimentoEntity = estabelecimentoService.criarEstabelecimento(estabelecimento);
-        URI location = URI.create("/api/estabelecimentos/estabelecimentos/" + estabelecimentoEntity.getId());
-        return ResponseEntity.created(location).body(estabelecimentoEntity);
     }
 
     // Só o próprio estabelecimento logado pode se excluir ou se atualizar (403 para os demais)

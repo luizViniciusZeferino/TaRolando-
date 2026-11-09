@@ -24,13 +24,14 @@ public class EstabelecimentoService {
     private final PasswordEncoder passwordEncoder;
 
     /**
-     * POST sempre cria: o id que venha no corpo é descartado. Sem isso o save()
-     * vira merge() de uma linha inexistente e estoura StaleObjectStateException.
+     * Usado pelo /auth/estabelecimento/register. Sempre cria: o id que venha no corpo é
+     * descartado. Sem isso o save() vira merge(): com o id de uma conta existente ele
+     * sobrescreve email e senha dela; com um id inexistente estoura StaleObjectStateException.
      */
     public EstabelecimentoEntity criarEstabelecimento(EstabelecimentoEntity estabelecimento) {
         estabelecimento.setId(null);
         estabelecimento.setCriadoEm(LocalDateTime.now());
-        // O campo chega com a senha pura, como no /auth/estabelecimento/register
+        // O campo chega com a senha pura
         estabelecimento.setSenhaHash(passwordEncoder.encode(estabelecimento.getSenhaHash()));
         return estabelecimentoRepository.save(estabelecimento);
     }

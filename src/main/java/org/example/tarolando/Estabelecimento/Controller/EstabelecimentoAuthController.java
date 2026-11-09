@@ -1,10 +1,12 @@
 package org.example.tarolando.Estabelecimento.Controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.tarolando.Dto.LoginRequest;
 import org.example.tarolando.Config.CredenciaisInvalidasException;
 import org.example.tarolando.Estabelecimento.Entity.EstabelecimentoEntity;
 import org.example.tarolando.Estabelecimento.Repository.EstabelecimentoRepository;
+import org.example.tarolando.Estabelecimento.Service.EstabelecimentoService;
 import org.example.tarolando.Security.JwtService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -21,14 +23,15 @@ import java.util.Map;
 public class EstabelecimentoAuthController {
 
     private final EstabelecimentoRepository estabelecimentoRepository;
+    private final EstabelecimentoService estabelecimentoService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
+    // O service descarta o id do corpo: sem isso, mandar o id de uma conta existente
+    // fazia o save() sobrescrever email e senha dela, sem precisar de login
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody EstabelecimentoEntity dados) {
-        dados.setSenhaHash(passwordEncoder.encode(dados.getSenhaHash()));
-        EstabelecimentoEntity salvo = estabelecimentoRepository.save(dados);
-        return ResponseEntity.ok(salvo);
+    public ResponseEntity<?> register(@Valid @RequestBody EstabelecimentoEntity dados) {
+        return ResponseEntity.ok(estabelecimentoService.criarEstabelecimento(dados));
     }
 
     @PostMapping("/login")
