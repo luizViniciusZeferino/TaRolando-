@@ -139,7 +139,7 @@ export default function Painel() {
       <header className="topo">
         <div>
           <h1 className="marca marca-pequena">Tá<span>Rolando</span></h1>
-          {estabelecimento && <p className="discreto">{estabelecimento.nome}</p>}
+          {estabelecimento && <p className="nome-estabelecimento">{estabelecimento.nome}</p>}
         </div>
         <button type="button" className="botao-secundario" onClick={sair}>
           Sair
