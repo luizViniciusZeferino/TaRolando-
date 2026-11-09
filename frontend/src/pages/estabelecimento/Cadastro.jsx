@@ -8,8 +8,7 @@ const INICIAL = {
   senha: '',
   categoria: '',
   endereco: '',
-  telefone: '',
-  fotoUrl: ''
+  telefone: ''
 }
 
 export default function CadastroEstabelecimento() {
@@ -109,11 +108,6 @@ export default function CadastroEstabelecimento() {
         <label>
           Endereço
           <input value={form.endereco} onChange={alterar('endereco')} placeholder="Rua, número - bairro/cidade" />
-        </label>
-
-        <label>
-          URL da foto
-          <input value={form.fotoUrl} onChange={alterar('fotoUrl')} placeholder="https://..." />
         </label>
 
         <button type="submit" disabled={enviando}>
