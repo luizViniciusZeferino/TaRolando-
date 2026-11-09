@@ -1,28 +1,31 @@
 package org.example.tarolando.GestaoPostagens.Service;
 
+import lombok.extern.slf4j.Slf4j;
 import org.example.tarolando.Config.ArquivoInvalidoException;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.Map;
 import java.util.UUID;
 
 /**
- * Guarda as fotos das postagens numa pasta local, servida em /uploads/postagens/**.
+ * Guarda as fotos das postagens num bucket público do Supabase Storage.
+ * Assim a URL salva no banco funciona em qualquer máquina, e não só na de quem
+ * subiu a foto (antes os arquivos ficavam numa pasta local fora do git).
  * O nome do arquivo é sempre gerado aqui e a extensão sai do tipo validado,
- * então nada do que o usuário manda vira caminho ou extensão no disco.
+ * então nada do que o usuário manda vira caminho ou extensão no bucket.
  */
+@Slf4j
 @Service
 public class FotoPostagemStorage {
-
-    public static final String PREFIXO_URL = "/uploads/postagens/";
 
     private static final Map<String, String> EXTENSOES = Map.of(
             "image/jpeg", "jpg",
@@ -30,15 +33,22 @@ public class FotoPostagemStorage {
             "image/webp", "webp"
     );
 
-    private final Path pasta;
+    private final RestClient supabase;
+    private final String bucket;
+    private final String prefixoUrlPublica;
 
-    public FotoPostagemStorage(@Value("${tarolando.uploads.dir:uploads}") String diretorioUploads) {
-        this.pasta = Path.of(diretorioUploads, "postagens").toAbsolutePath().normalize();
-        try {
-            Files.createDirectories(pasta);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Não foi possível criar a pasta de uploads: " + pasta, e);
-        }
+    public FotoPostagemStorage(@Value("${tarolando.supabase.url}") String urlSupabase,
+                               @Value("${tarolando.supabase.service-key}") String chaveServico,
+                               @Value("${tarolando.supabase.bucket:postagens}") String bucket) {
+        String base = urlSupabase.endsWith("/") ? urlSupabase.substring(0, urlSupabase.length() - 1) : urlSupabase;
+        this.bucket = bucket;
+        this.prefixoUrlPublica = base + "/storage/v1/object/public/" + bucket + "/";
+        this.supabase = RestClient.builder()
+                .baseUrl(base + "/storage/v1")
+                .defaultHeader("apikey", chaveServico)
+                .defaultHeader("Authorization", "Bearer " + chaveServico)
+                .build();
+        garantirBucket();
     }
 
     /** Salva a imagem e devolve a URL pública dela. */
@@ -52,27 +62,57 @@ public class FotoPostagemStorage {
         }
 
         String nome = UUID.randomUUID() + "." + extensao;
-        try (InputStream entrada = arquivo.getInputStream()) {
-            Files.copy(entrada, pasta.resolve(nome), StandardCopyOption.REPLACE_EXISTING);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Falha ao salvar a foto.", e);
+        try {
+            supabase.post()
+                    .uri("/object/{bucket}/{nome}", bucket, nome)
+                    .contentType(MediaType.parseMediaType(arquivo.getContentType()))
+                    .body(arquivo.getBytes())
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (IOException | RestClientException e) {
+            throw new IllegalStateException("Falha ao salvar a foto.", e);
         }
-        return PREFIXO_URL + nome;
+        return prefixoUrlPublica + nome;
     }
 
     /** Apaga o arquivo de uma URL gerada por {@link #salvar}; ignora nulo ou URL de fora. */
     public void apagar(String fotoUrl) {
-        if (fotoUrl == null || !fotoUrl.startsWith(PREFIXO_URL)) {
+        if (fotoUrl == null || !fotoUrl.startsWith(prefixoUrlPublica)) {
             return;
         }
-        Path arquivo = pasta.resolve(fotoUrl.substring(PREFIXO_URL.length())).normalize();
-        if (!arquivo.startsWith(pasta)) {
+        String nome = fotoUrl.substring(prefixoUrlPublica.length());
+        if (nome.isEmpty() || nome.contains("/")) {
             return;
         }
         try {
-            Files.deleteIfExists(arquivo);
-        } catch (IOException e) {
-            // Arquivo órfão no disco não quebra nada para o usuário; não vale falhar a requisição
+            supabase.delete()
+                    .uri("/object/{bucket}/{nome}", bucket, nome)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientException e) {
+            // Arquivo órfão no bucket não quebra nada para o usuário; não vale falhar a requisição
+            log.warn("Não foi possível apagar a foto {} do Supabase Storage", nome, e);
+        }
+    }
+
+    /** Cria o bucket público na primeira subida; se já existir, o Supabase responde 400/409 e segue o jogo. */
+    private void garantirBucket() {
+        try {
+            supabase.post()
+                    .uri("/bucket")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(Map.of("id", bucket, "name", bucket, "public", true))
+                    .retrieve()
+                    .toBodilessEntity();
+            log.info("Bucket '{}' criado no Supabase Storage", bucket);
+        } catch (RestClientResponseException e) {
+            HttpStatus status = HttpStatus.resolve(e.getStatusCode().value());
+            if (status != HttpStatus.BAD_REQUEST && status != HttpStatus.CONFLICT) {
+                log.warn("Não foi possível conferir o bucket '{}' no Supabase Storage: {}", bucket, e.getMessage());
+            }
+        } catch (RestClientException e) {
+            // Sem rede não impede a API de subir; o erro aparece de novo no primeiro upload
+            log.warn("Não foi possível falar com o Supabase Storage: {}", e.getMessage());
         }
     }
 
