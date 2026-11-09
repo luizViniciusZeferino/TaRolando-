@@ -85,6 +85,17 @@ export function removerFotoPostagem(id) {
   return requisitar(`/api/postagens/${id}/foto`, { metodo: 'DELETE' })
 }
 
+// A foto do estabelecimento é sempre a do dono da sessão, então não leva id
+export function enviarFotoEstabelecimento(arquivo) {
+  const corpo = new FormData()
+  corpo.append('foto', arquivo)
+  return requisitar('/api/estabelecimentos/me/foto', { metodo: 'POST', corpo })
+}
+
+export function removerFotoEstabelecimento() {
+  return requisitar('/api/estabelecimentos/me/foto', { metodo: 'DELETE' })
+}
+
 // Feed do cliente: só postagens ativas; filtros vazios são ignorados
 export function buscarPostagens({ texto, estabelecimentoId, tipo, de, ate, precoMax } = {}) {
   const params = new URLSearchParams()

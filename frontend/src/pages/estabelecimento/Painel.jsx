@@ -13,6 +13,7 @@ import {
   removerFotoPostagem
 } from '../../api/tarolando'
 import FormPostagem from './FormPostagem'
+import FotoEstabelecimento from './FotoEstabelecimento'
 import Foto from '../../components/Foto'
 import { formatarData, formatarHora, formatarPreco } from '../../utils/formatar'
 
@@ -147,6 +148,14 @@ export default function Painel() {
       </header>
 
       <main>
+        {estabelecimento && (
+          <FotoEstabelecimento
+            estabelecimento={estabelecimento}
+            onAtualizado={setEstabelecimento}
+            onErro={(e) => (e ? tratarErro(e) : setErro(''))}
+          />
+        )}
+
         <div className="cabecalho-secao">
           <h2>Minhas postagens</h2>
           {estabelecimento && !emEdicao && (
