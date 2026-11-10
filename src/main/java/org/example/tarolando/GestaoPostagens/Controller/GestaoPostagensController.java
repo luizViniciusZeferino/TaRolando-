@@ -3,6 +3,7 @@ package org.example.tarolando.GestaoPostagens.Controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.example.tarolando.Dto.DuplicarPostagemRequest;
 import org.example.tarolando.Dto.PostagemFiltro;
 import org.example.tarolando.Dto.PostagemRequest;
 import org.example.tarolando.Estabelecimento.Entity.EstabelecimentoEntity;
@@ -78,6 +79,16 @@ public class GestaoPostagensController {
         GestaoPostagensEntity criada = gestaoPostagensService.criarPostagem(postagem, dono(principal));
         URI location = URI.create("/api/postagens/postagem/" + criada.getId());
         return ResponseEntity.created(location).body(criada);
+    }
+
+    // Cria uma postagem nova igual à {id} (inclusive a foto), só que na data informada
+    @PostMapping("/{id}/duplicar")
+    public ResponseEntity<GestaoPostagensEntity> duplicarPostagem(@PathVariable UUID id,
+                                                                  @Valid @RequestBody DuplicarPostagemRequest dados,
+                                                                  Principal principal) {
+        GestaoPostagensEntity copia = gestaoPostagensService.duplicarPostagem(id, dados.data(), dono(principal));
+        URI location = URI.create("/api/postagens/postagem/" + copia.getId());
+        return ResponseEntity.created(location).body(copia);
     }
 
     @DeleteMapping("/{id}")

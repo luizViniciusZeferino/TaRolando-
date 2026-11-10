@@ -347,6 +347,34 @@ h2 {
   gap: 8px;
 }
 
+/* Seletor de data da duplicação: ocupa uma linha inteira embaixo do cartão */
+.cartao-postagem {
+  flex-wrap: wrap;
+}
+
+/* Base 0 para um texto longo não empurrar os botões para a linha de baixo com o wrap */
+.cartao-postagem > .info-postagem {
+  flex: 1 1 0;
+}
+
+.form-duplicar {
+  display: flex;
+  flex-basis: 100%;
+  align-items: flex-end;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--borda);
+}
+
+.form-duplicar label {
+  margin-bottom: 0;
+}
+
+.form-duplicar button {
+  width: auto;
+  margin: 0;
+}
+
 @media (max-width: 560px) {
   .linha,
   .cartao-postagem {

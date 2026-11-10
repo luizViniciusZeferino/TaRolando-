@@ -81,6 +81,35 @@ public class GestaoPostagensService {
         return gestaoPostagensRepository.save(postagem);
     }
 
+    /**
+     * A cópia nasce ativa e com um arquivo de foto próprio: se as duas apontassem para o mesmo
+     * arquivo, excluir ou trocar a foto de uma apagaria a da outra.
+     */
+    public GestaoPostagensEntity duplicarPostagem(UUID id, LocalDate novaData, EstabelecimentoEntity dono) {
+        GestaoPostagensEntity original = buscarDoDono(id, dono);
+
+        GestaoPostagensEntity copia = new GestaoPostagensEntity();
+        copia.setEstabelecimento(original.getEstabelecimento());
+        copia.setTitulo(original.getTitulo());
+        copia.setDescricao(original.getDescricao());
+        copia.setTipo(original.getTipo());
+        copia.setData(novaData);
+        copia.setHoraInicio(original.getHoraInicio());
+        copia.setHoraFim(original.getHoraFim());
+        copia.setPreco(original.getPreco());
+        copia.setFotoUrl(fotoStorage.copiar(original.getFotoUrl(), FotoStorage.PASTA_POSTAGENS));
+
+        try {
+            return gestaoPostagensRepository.save(copia);
+        } catch (RuntimeException e) {
+            // Não deixa a foto copiada órfã no bucket se a postagem não chegou a ser salva
+            if (copia.getFotoUrl() != null && !copia.getFotoUrl().equals(original.getFotoUrl())) {
+                fotoStorage.apagar(copia.getFotoUrl());
+            }
+            throw e;
+        }
+    }
+
     public GestaoPostagensEntity alterarAtivacao(UUID id, boolean ativa, EstabelecimentoEntity dono) {
         GestaoPostagensEntity postagem = buscarDoDono(id, dono);
         postagem.setAtiva(ativa);

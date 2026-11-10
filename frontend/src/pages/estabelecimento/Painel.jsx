@@ -6,6 +6,7 @@ import {
   buscarPostagensDoEstabelecimento,
   criarPostagem,
   atualizarPostagem,
+  duplicarPostagem,
   excluirPostagem,
   ativarPostagem,
   desativarPostagem,
@@ -30,6 +31,9 @@ export default function Painel() {
   const [salvando, setSalvando] = useState(false)
   // id da postagem cujo ativar/desativar está em andamento, para travar o botão dela
   const [alternandoId, setAlternandoId] = useState(null)
+  // Postagem com o seletor de data da duplicação aberto: { id, data } ou null
+  const [duplicando, setDuplicando] = useState(null)
+  const [enviandoDuplicata, setEnviandoDuplicata] = useState(false)
 
   const tratarErro = useCallback(
     (e) => {
@@ -123,6 +127,21 @@ export default function Painel() {
     }
   }
 
+  async function confirmarDuplicacao(evento) {
+    evento.preventDefault()
+    setErro('')
+    setEnviandoDuplicata(true)
+    try {
+      await duplicarPostagem(duplicando.id, duplicando.data)
+      await recarregarPostagens()
+      setDuplicando(null)
+    } catch (e) {
+      tratarErro(e)
+    } finally {
+      setEnviandoDuplicata(false)
+    }
+  }
+
   async function excluir(postagem) {
     if (!window.confirm(`Excluir a postagem "${postagem.titulo}"?`)) return
 
@@ -207,6 +226,15 @@ export default function Painel() {
                 <button
                   type="button"
                   className="botao-secundario"
+                  onClick={() => setDuplicando({ id: p.id, data: '' })}
+                  disabled={duplicando?.id === p.id}
+                  title="Criar uma cópia desta postagem em outra data"
+                >
+                  Duplicar
+                </button>
+                <button
+                  type="button"
+                  className="botao-secundario"
                   onClick={() => alternarAtivacao(p)}
                   disabled={alternandoId === p.id}
                   title={p.ativa ? 'Esconder dos clientes sem excluir' : 'Voltar a mostrar para os clientes'}
@@ -217,6 +245,32 @@ export default function Painel() {
                   Excluir
                 </button>
               </div>
+
+              {duplicando?.id === p.id && (
+                <form className="form-duplicar" onSubmit={confirmarDuplicacao}>
+                  <label>
+                    Nova data
+                    <input
+                      type="date"
+                      value={duplicando.data}
+                      onChange={(e) => setDuplicando({ id: p.id, data: e.target.value })}
+                      required
+                      autoFocus
+                    />
+                  </label>
+                  <button type="submit" className="botao-compacto" disabled={enviandoDuplicata}>
+                    {enviandoDuplicata ? 'Duplicando...' : 'Duplicar'}
+                  </button>
+                  <button
+                    type="button"
+                    className="botao-secundario"
+                    onClick={() => setDuplicando(null)}
+                    disabled={enviandoDuplicata}
+                  >
+                    Cancelar
+                  </button>
+                </form>
+              )}
             </li>
           ))}
         </ul>
