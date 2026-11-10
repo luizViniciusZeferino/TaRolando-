@@ -62,6 +62,11 @@ export function atualizarPostagem(postagem) {
   return requisitar('/api/postagens/atualiza/postagem', { metodo: 'PUT', corpo: postagem })
 }
 
+// Cria uma cópia da postagem (com foto) na data informada; devolve a postagem nova
+export function duplicarPostagem(id, data) {
+  return requisitar(`/api/postagens/${id}/duplicar`, { metodo: 'POST', corpo: { data } })
+}
+
 export function excluirPostagem(id) {
   return requisitar(`/api/postagens/${id}`, { metodo: 'DELETE' })
 }

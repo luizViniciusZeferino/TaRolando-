@@ -84,6 +84,33 @@ public class FotoStorage {
         return prefixoUrlPublica + pasta + "/" + nome;
     }
 
+    /**
+     * Copia, dentro do bucket, a foto de uma URL gerada por {@link #salvar} para um arquivo novo
+     * na pasta indicada e devolve a URL pública da cópia. Nulo devolve nulo; URL de fora do bucket
+     * é devolvida como está, já que {@link #apagar} nunca mexe nela.
+     */
+    public String copiar(String fotoUrl, String pasta) {
+        if (fotoUrl == null || !fotoUrl.startsWith(prefixoUrlPublica)) {
+            return fotoUrl;
+        }
+        Matcher caminho = CAMINHO_GERADO.matcher(fotoUrl.substring(prefixoUrlPublica.length()));
+        if (!caminho.matches()) {
+            return fotoUrl;
+        }
+        String destino = pasta + "/" + UUID.randomUUID() + "." + caminho.group(3);
+        try {
+            supabase.post()
+                    .uri("/object/copy")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(Map.of("bucketId", bucket, "sourceKey", caminho.group(), "destinationKey", destino))
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientException e) {
+            throw new IllegalStateException("Falha ao copiar a foto.", e);
+        }
+        return prefixoUrlPublica + destino;
+    }
+
     /** Apaga o arquivo de uma URL gerada por {@link #salvar}; ignora nulo ou URL de fora. */
     public void apagar(String fotoUrl) {
         if (fotoUrl == null || !fotoUrl.startsWith(prefixoUrlPublica)) {
