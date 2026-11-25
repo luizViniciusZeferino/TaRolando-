@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext'
 import { buscarEstabelecimentos, buscarPostagens, buscarTiposPostagem } from '../api/tarolando'
 import { sessaoInvalida } from '../api/http'
 import BarraPesquisa from '../components/BarraPesquisa'
+import CampoBusca from '../components/CampoBusca'
 import Foto from '../components/Foto'
 import { formatarData, formatarHora, formatarPreco } from '../utils/formatar'
 
@@ -104,6 +105,7 @@ export default function Home() {
       <header className="topo">
         <h1 className="marca marca-pequena">Tá<span>Rolando</span></h1>
         <div className="acoes-topo">
+          <CampoBusca valor={filtros.texto} onChange={(texto) => setFiltros((f) => ({ ...f, texto }))} />
           <Link to="/conta" className="botao-secundario botao-icone" aria-label="Configurações da conta" title="Configurações da conta">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3" />

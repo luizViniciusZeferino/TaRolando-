@@ -42,7 +42,7 @@ function rotuloIntervalo(de, ate) {
 }
 
 /**
- * Campo de texto livre e, à direita, os "tickets" de filtro. Cada ticket abre um
+ * "Tickets" de filtro (a busca por texto fica no topo, em CampoBusca). Cada ticket abre um
  * painel de opções; com um filtro escolhido ele fica destacado e ganha um "×" para limpar.
  *
  * `filtros` = { texto, estabelecimento: {id, nome}, tipo, data: {de, ate, rotulo}, preco: {max, rotulo} }
@@ -98,20 +98,6 @@ export default function BarraPesquisa({ filtros, onChange, estabelecimentos, tip
 
   return (
     <div className="barra-pesquisa" ref={raiz}>
-      <div className="campo-busca">
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="icone-busca">
-          <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
-          <path d="m20 20-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
-        <input
-          type="search"
-          value={filtros.texto}
-          onChange={(e) => onChange({ ...filtros, texto: e.target.value })}
-          placeholder="Buscar shows, promoções, karaokê..."
-          aria-label="Buscar postagens"
-        />
-      </div>
-
       <div className="tickets" role="group" aria-label="Filtros">
         {tickets.map((t) => (
           <div key={t.chave} className="ticket-wrap">
