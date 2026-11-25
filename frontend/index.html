@@ -4,6 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TaRolando</title>
+    <!-- Aplica o tema antes da primeira pintura, para não piscar o tema errado -->
+    <script>
+      try {
+        var tema = localStorage.getItem('tarolando.tema')
+        if (tema !== 'claro' && tema !== 'escuro') {
+          tema = matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro'
+        }
+        document.documentElement.dataset.tema = tema
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

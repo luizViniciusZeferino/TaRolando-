@@ -7,7 +7,30 @@
   --destaque: #a855f7;
   --destaque-escuro: #8b3ede;
   --erro: #f87171;
+  --sucesso: #4ade80;
+  --borda-forte: #3d3950;
+  --sombra: rgba(0, 0, 0, 0.45);
   color-scheme: dark;
+}
+
+/* Tema claro: mesma marca, fundos off-white e texto em tons de ardósia (nada de preto puro) */
+:root[data-tema="claro"] {
+  --fundo: #f7f6fb;
+  --superficie: #ffffff;
+  --borda: #e6e3ef;
+  --texto: #1f1b2e;
+  --texto-fraco: #6b6581;
+  --destaque: #9333ea;
+  --destaque-escuro: #7e22ce;
+  --erro: #dc2626;
+  --sucesso: #16a34a;
+  --borda-forte: #cfcadd;
+  --sombra: rgba(31, 27, 46, 0.12);
+  color-scheme: light;
+}
+
+body {
+  transition: background-color 0.2s, color 0.2s;
 }
 
 * {
@@ -641,7 +664,7 @@ textarea {
   background: var(--superficie);
   border: 1px solid var(--borda);
   border-radius: 10px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 12px 32px var(--sombra);
 }
 
 .opcoes-filtro {
@@ -788,7 +811,7 @@ textarea {
 }
 
 .preco-gratis {
-  color: #4ade80;
+  color: var(--sucesso);
 }
 
 @media (max-width: 720px) {
@@ -908,7 +931,7 @@ textarea {
 }
 
 .acoes-topo .campo-busca input:hover {
-  border-color: #3d3950;
+  border-color: var(--borda-forte);
 }
 
 .acoes-topo .campo-busca input:focus {
@@ -965,7 +988,8 @@ textarea {
     margin-right: 0;
   }
 
-  .acoes-topo .botao-icone {
+  /* Primeiro botão depois da busca empurra o grupo de ícones para a direita */
+  .acoes-topo .campo-busca + * {
     margin-left: auto;
   }
 
@@ -996,14 +1020,41 @@ a.botao-secundario:hover {
 .sucesso {
   margin: 0 0 16px;
   padding: 10px 12px;
-  border: 1px solid #4ade80;
+  border: 1px solid var(--sucesso);
   border-radius: 8px;
   background: rgba(74, 222, 128, 0.1);
-  color: #4ade80;
+  color: var(--sucesso);
   font-size: 13px;
 }
 
 input:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Botão de tema (sol/lua) ao lado da engrenagem */
+.botao-tema {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.botao-tema:focus-visible,
+a.botao-secundario:focus-visible {
+  outline: 2px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+.botao-tema svg {
+  transition: transform 0.3s ease;
+}
+
+.botao-tema:hover:not(:disabled) svg {
+  transform: rotate(-20deg);
+}
+
+.botao-tema:active svg {
+  transform: scale(0.85);
 }
