@@ -4,6 +4,7 @@ import { CLIENTE, ESTABELECIMENTO } from './api/http'
 import Login from './pages/Login'
 import Cadastro from './pages/Cadastro'
 import Home from './pages/Home'
+import Conta from './pages/Conta'
 import LoginEstabelecimento from './pages/estabelecimento/Login'
 import CadastroEstabelecimento from './pages/estabelecimento/Cadastro'
 import Painel from './pages/estabelecimento/Painel'
@@ -19,6 +20,14 @@ export default function App() {
         element={
           <RotaProtegida papel={CLIENTE}>
             <Home />
+          </RotaProtegida>
+        }
+      />
+      <Route
+        path="/conta"
+        element={
+          <RotaProtegida papel={CLIENTE}>
+            <Conta />
           </RotaProtegida>
         }
       />

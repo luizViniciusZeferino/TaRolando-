@@ -82,15 +82,16 @@ function seguroJson(texto) {
   }
 }
 
-// Com token expirado ou inválido o JwtAuthenticationFilter simplesmente não
-// autentica, e aí o Spring responde 403 em vez de 401. Numa chamada autenticada
-// os dois status querem dizer a mesma coisa: a sessão não vale mais.
+// Só 401 derruba a sessão: o backend responde 401 para token ausente, expirado
+// ou inválido. 403 é "logado, mas sem permissão para isto" e não deve deslogar,
+// nem um erro qualquer do servidor.
 export function sessaoInvalida(status) {
-  return status === 401 || status === 403
+  return status === 401
 }
 
 function mensagemPadrao(status) {
   if (sessaoInvalida(status)) return 'Sessão expirada. Entre novamente.'
+  if (status === 403) return 'Você não tem permissão para esta ação.'
   if (status === 404) return 'Não encontrado.'
   if (status === 409) return 'Este email já está cadastrado.'
   return `Erro inesperado no servidor (${status}).`

@@ -882,3 +882,44 @@ textarea {
     height: 180px;
   }
 }
+
+/* --- conta do cliente --- */
+.acoes-topo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Links com cara de botão (engrenagem, "Voltar"): o <a> não herda o visual do <button> */
+a.botao-secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+a.botao-secundario:hover {
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.botao-icone {
+  padding: 8px 10px;
+}
+
+.sucesso {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid #4ade80;
+  border-radius: 8px;
+  background: rgba(74, 222, 128, 0.1);
+  color: #4ade80;
+  font-size: 13px;
+}
+
+input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
