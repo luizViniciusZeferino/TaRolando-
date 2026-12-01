@@ -7,7 +7,30 @@
   --destaque: #a855f7;
   --destaque-escuro: #8b3ede;
   --erro: #f87171;
+  --sucesso: #4ade80;
+  --borda-forte: #3d3950;
+  --sombra: rgba(0, 0, 0, 0.45);
   color-scheme: dark;
+}
+
+/* Tema claro: mesma marca, fundos off-white e texto em tons de ardósia (nada de preto puro) */
+:root[data-tema="claro"] {
+  --fundo: #f7f6fb;
+  --superficie: #ffffff;
+  --borda: #e6e3ef;
+  --texto: #1f1b2e;
+  --texto-fraco: #6b6581;
+  --destaque: #9333ea;
+  --destaque-escuro: #7e22ce;
+  --erro: #dc2626;
+  --sucesso: #16a34a;
+  --borda-forte: #cfcadd;
+  --sombra: rgba(31, 27, 46, 0.12);
+  color-scheme: light;
+}
+
+body {
+  transition: background-color 0.2s, color 0.2s;
 }
 
 * {
@@ -641,7 +664,7 @@ textarea {
   background: var(--superficie);
   border: 1px solid var(--borda);
   border-radius: 10px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 12px 32px var(--sombra);
 }
 
 .opcoes-filtro {
@@ -788,7 +811,7 @@ textarea {
 }
 
 .preco-gratis {
-  color: #4ade80;
+  color: var(--sucesso);
 }
 
 @media (max-width: 720px) {
@@ -881,4 +904,157 @@ textarea {
     width: 100%;
     height: 180px;
   }
+}
+
+/* --- conta do cliente --- */
+.acoes-topo {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Busca no topo, ao lado da engrenagem: compacta e da mesma altura dos botões */
+.acoes-topo .campo-busca {
+  flex: 0 1 340px;
+  margin-right: 4px;
+}
+
+.acoes-topo .campo-busca input {
+  height: 38px;
+  padding: 0 34px 0 38px;
+  background: var(--superficie);
+  font-size: 14px;
+  transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+
+.acoes-topo .campo-busca input:hover {
+  border-color: var(--borda-forte);
+}
+
+.acoes-topo .campo-busca input:focus {
+  outline: none;
+  border-color: var(--destaque);
+  background: var(--fundo);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+}
+
+.acoes-topo .campo-busca:focus-within .icone-busca {
+  color: var(--texto);
+}
+
+.icone-busca {
+  transition: color 0.2s;
+}
+
+/* Dica do atalho "/" no canto do campo */
+.atalho-busca {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  min-width: 20px;
+  padding: 1px 6px;
+  border: 1px solid var(--borda);
+  border-radius: 5px;
+  color: var(--texto-fraco);
+  font: 500 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-align: center;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.campo-busca:focus-within .atalho-busca {
+  opacity: 0;
+}
+
+@media (max-width: 640px) {
+  /* No celular a busca desce para uma linha própria, ocupando a largura toda */
+  .topo {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+
+  /* Os itens passam a ser filhos diretos do .topo, para a busca poder quebrar linha sozinha */
+  .acoes-topo {
+    display: contents;
+  }
+
+  .acoes-topo .campo-busca {
+    order: 1;
+    flex: 1 0 100%;
+    margin-right: 0;
+  }
+
+  /* Primeiro botão depois da busca empurra o grupo de ícones para a direita */
+  .acoes-topo .campo-busca + * {
+    margin-left: auto;
+  }
+
+  .atalho-busca {
+    display: none;
+  }
+}
+
+/* Links com cara de botão (engrenagem, "Voltar"): o <a> não herda o visual do <button> */
+a.botao-secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+a.botao-secundario:hover {
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.botao-icone {
+  padding: 8px 10px;
+}
+
+.sucesso {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--sucesso);
+  border-radius: 8px;
+  background: rgba(74, 222, 128, 0.1);
+  color: var(--sucesso);
+  font-size: 13px;
+}
+
+input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Botão de tema (sol/lua) ao lado da engrenagem */
+.botao-tema {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.botao-tema:focus-visible,
+a.botao-secundario:focus-visible {
+  outline: 2px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+.botao-tema svg {
+  transition: transform 0.3s ease;
+}
+
+.botao-tema:hover:not(:disabled) svg {
+  transform: rotate(-20deg);
+}
+
+.botao-tema:active svg {
+  transform: scale(0.85);
 }

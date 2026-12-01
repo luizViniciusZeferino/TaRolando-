@@ -36,6 +36,20 @@ export function cadastrarEstabelecimento(dados) {
   })
 }
 
+// --- conta do cliente (sempre a do dono da sessão, por isso sem id) ---
+
+export function buscarMinhaConta() {
+  return requisitar('/api/clientes/me')
+}
+
+export function atualizarNomeCliente(nome) {
+  return requisitar('/api/clientes/me', { metodo: 'PUT', corpo: { nome } })
+}
+
+export function alterarSenhaCliente(senhaAtual, novaSenha) {
+  return requisitar('/api/clientes/me/senha', { metodo: 'PUT', corpo: { senhaAtual, novaSenha } })
+}
+
 // --- estabelecimentos ---
 
 export function buscarEstabelecimentos() {
