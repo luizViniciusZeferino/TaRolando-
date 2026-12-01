@@ -61,6 +61,18 @@ export function buscarMeuEstabelecimento() {
   return requisitar('/api/estabelecimentos/me')
 }
 
+// Conta do estabelecimento: dados do local (email e foto não mudam por aqui) e senha
+export function atualizarDadosEstabelecimento({ nome, categoria, endereco, telefone }) {
+  return requisitar('/api/estabelecimentos/me', {
+    metodo: 'PUT',
+    corpo: { nome, categoria, endereco, telefone }
+  })
+}
+
+export function alterarSenhaEstabelecimento(senhaAtual, novaSenha) {
+  return requisitar('/api/estabelecimentos/me/senha', { metodo: 'PUT', corpo: { senhaAtual, novaSenha } })
+}
+
 // --- postagens ---
 
 export function buscarPostagensDoEstabelecimento(estabelecimentoId) {

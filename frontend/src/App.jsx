@@ -8,6 +8,7 @@ import Conta from './pages/Conta'
 import LoginEstabelecimento from './pages/estabelecimento/Login'
 import CadastroEstabelecimento from './pages/estabelecimento/Cadastro'
 import Painel from './pages/estabelecimento/Painel'
+import ContaEstabelecimento from './pages/estabelecimento/Conta'
 
 export default function App() {
   return (
@@ -40,6 +41,14 @@ export default function App() {
         element={
           <RotaProtegida papel={ESTABELECIMENTO}>
             <Painel />
+          </RotaProtegida>
+        }
+      />
+      <Route
+        path="/estabelecimento/conta"
+        element={
+          <RotaProtegida papel={ESTABELECIMENTO}>
+            <ContaEstabelecimento />
           </RotaProtegida>
         }
       />

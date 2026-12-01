@@ -3,10 +3,14 @@ package org.example.tarolando.Estabelecimento.Controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.example.tarolando.Config.AcessoNegadoException;
+import org.example.tarolando.Dto.AlterarSenhaRequest;
+import org.example.tarolando.Dto.AtualizarEstabelecimentoRequest;
 import org.example.tarolando.Estabelecimento.Entity.EstabelecimentoEntity;
 import org.example.tarolando.Estabelecimento.Service.EstabelecimentoService;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -33,6 +37,30 @@ public class EstabelecimentoController {
     @GetMapping("/me")
     public ResponseEntity<EstabelecimentoEntity> buscarEstabelecimentoLogado(Principal principal) {
         return ResponseEntity.ok(estabelecimentoService.buscarEstabelecimentoLogado(principal.getName()));
+    }
+
+    // Tela "Minha conta" do estabelecimento: sem id na URL, o dono vem do token
+    @PutMapping("/me")
+    public ResponseEntity<EstabelecimentoEntity> atualizarDados(@Valid @RequestBody AtualizarEstabelecimentoRequest dados,
+                                                                Authentication auth) {
+        return ResponseEntity.ok(estabelecimentoService.atualizarDados(emailDoEstabelecimento(auth), dados));
+    }
+
+    @PutMapping("/me/senha")
+    public ResponseEntity<Void> alterarSenha(@Valid @RequestBody AlterarSenhaRequest dados, Authentication auth) {
+        estabelecimentoService.alterarSenha(emailDoEstabelecimento(auth), dados.senhaAtual(), dados.novaSenha());
+        return ResponseEntity.noContent().build();
+    }
+
+    // Cliente e estabelecimento são tabelas separadas e podem ter o mesmo email;
+    // sem checar o papel, um token de cliente alteraria o estabelecimento homônimo
+    private String emailDoEstabelecimento(Authentication auth) {
+        boolean ehEstabelecimento = auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ESTABELECIMENTO".equals(a.getAuthority()));
+        if (!ehEstabelecimento) {
+            throw new AcessoNegadoException("Esta operação é exclusiva de estabelecimentos autenticados.");
+        }
+        return auth.getName();
     }
 
     // multipart/form-data com o arquivo no campo "foto"; substitui a foto anterior, se houver
