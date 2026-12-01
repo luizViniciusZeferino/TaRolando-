@@ -3,6 +3,8 @@ package org.example.tarolando.Estabelecimento.Service;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.example.tarolando.Config.AcessoNegadoException;
+import org.example.tarolando.Config.ParametroInvalidoException;
+import org.example.tarolando.Dto.AtualizarEstabelecimentoRequest;
 import org.example.tarolando.Estabelecimento.Entity.EstabelecimentoEntity;
 import org.example.tarolando.Estabelecimento.Repository.EstabelecimentoRepository;
 import org.example.tarolando.Storage.FotoStorage;
@@ -69,6 +71,34 @@ public class EstabelecimentoService {
         // O campo chega com a senha pura; sem isto ela ia para o banco em texto e o login parava de funcionar
         estabelecimento.setSenhaHash(passwordEncoder.encode(estabelecimento.getSenhaHash()));
         return estabelecimentoRepository.save(estabelecimento);
+    }
+
+    /** Tela "Minha conta": troca só os dados do local; email, senha e foto ficam como estão. */
+    public EstabelecimentoEntity atualizarDados(String email, AtualizarEstabelecimentoRequest dados) {
+        EstabelecimentoEntity estabelecimento = buscarEstabelecimentoLogado(email);
+        estabelecimento.setNome(dados.nome().trim());
+        estabelecimento.setCategoria(textoOuNulo(dados.categoria()));
+        estabelecimento.setEndereco(textoOuNulo(dados.endereco()));
+        estabelecimento.setTelefone(textoOuNulo(dados.telefone()));
+        return estabelecimentoRepository.save(estabelecimento);
+    }
+
+    /**
+     * Senha atual errada responde 400, não 401: o front trata 401 como sessão
+     * expirada e deslogaria o estabelecimento por um simples erro de digitação.
+     */
+    public void alterarSenha(String email, String senhaAtual, String novaSenha) {
+        EstabelecimentoEntity estabelecimento = buscarEstabelecimentoLogado(email);
+        if (!passwordEncoder.matches(senhaAtual, estabelecimento.getSenhaHash())) {
+            throw new ParametroInvalidoException("A senha atual está incorreta.");
+        }
+        estabelecimento.setSenhaHash(passwordEncoder.encode(novaSenha));
+        estabelecimentoRepository.save(estabelecimento);
+    }
+
+    // Campo opcional apagado no formulário chega como "": vira null para não guardar texto vazio
+    private static String textoOuNulo(String valor) {
+        return valor == null || valor.isBlank() ? null : valor.trim();
     }
 
     /** Troca a foto: a nova é salva antes de apagar a antiga, para não ficar sem nenhuma se o upload falhar. */

@@ -33,6 +33,8 @@ As duas contas são separadas: um email cadastrado como cliente não entra na á
   - [Duplicar uma postagem](#duplicar-uma-postagem)
   - [Desativar e ativar](#desativar-e-ativar)
   - [Excluir uma postagem](#excluir-uma-postagem)
+  - [Tema claro e escuro no painel](#tema-claro-e-escuro-no-painel)
+  - [Conta do estabelecimento](#conta-do-estabelecimento)
 - [Sessão e saída](#sessão-e-saída)
 - [Perguntas frequentes](#perguntas-frequentes)
 
@@ -237,6 +239,29 @@ A cópia tem o mesmo título, descrição, tipo, horários, preço e foto, só m
 
 Clique em **Excluir** e confirme. **A exclusão não pode ser desfeita.** Se talvez precise da postagem depois, prefira **Desativar**.
 
+## Tema claro e escuro no painel
+
+O botão de **sol** ou **lua** no topo do painel funciona igual ao do cliente: alterna entre o tema claro e o escuro e guarda a escolha neste navegador.
+
+## Conta do estabelecimento
+
+Clique na **engrenagem** no topo do painel para abrir **Minha conta**.
+
+**Dados do local**
+- Altere **Nome do local**, **Categoria**, **Endereço** ou **Telefone** e clique em **Salvar dados**. O botão só fica disponível quando algo mudou.
+- O nome é obrigatório; os demais campos podem ficar em branco.
+- O **Email** não pode ser alterado por enquanto.
+- A **foto** continua sendo trocada no próprio painel.
+
+**Trocar senha**
+1. Informe a **Senha atual**.
+2. Informe a **Nova senha** e repita em **Confirme a nova senha**.
+3. Clique em **Trocar senha**.
+
+A nova senha precisa ter entre 6 e 72 caracteres e ser diferente da atual. Se a senha atual estiver errada, a troca não é feita.
+
+Clique em **Voltar** para retornar ao painel.
+
 ---
 
 ## Sessão e saída
@@ -261,7 +286,7 @@ Use uma imagem JPG, PNG ou WEBP com até 5 MB.
 Ainda não.
 
 **Posso alterar o nome, endereço ou telefone do estabelecimento?**
-Pelo painel, por enquanto, só a foto pode ser alterada.
+Sim. Clique na engrenagem no topo do painel e use **Dados do local** (veja [Conta do estabelecimento](#conta-do-estabelecimento)).
 
 **Esqueci minha senha.**
 Ainda não há recuperação de senha pelo site.

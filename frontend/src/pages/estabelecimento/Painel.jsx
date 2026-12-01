@@ -16,6 +16,8 @@ import {
 import FormPostagem from './FormPostagem'
 import FotoEstabelecimento from './FotoEstabelecimento'
 import Foto from '../../components/Foto'
+import BotaoTema from '../../components/BotaoTema'
+import LinkConta from '../../components/LinkConta'
 import { formatarData, formatarHora, formatarPreco } from '../../utils/formatar'
 
 export default function Painel() {
@@ -161,9 +163,13 @@ export default function Painel() {
           <h1 className="marca marca-pequena">Tá<span>Rolando</span></h1>
           {estabelecimento && <p className="nome-estabelecimento">{estabelecimento.nome}</p>}
         </div>
-        <button type="button" className="botao-secundario" onClick={sair}>
-          Sair
-        </button>
+        <div className="acoes-topo">
+          <BotaoTema />
+          <LinkConta to="/estabelecimento/conta" />
+          <button type="button" className="botao-secundario" onClick={sair}>
+            Sair
+          </button>
+        </div>
       </header>
 
       <main>
