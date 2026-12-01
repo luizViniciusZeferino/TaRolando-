@@ -18,6 +18,8 @@ import FotoEstabelecimento from './FotoEstabelecimento'
 import Foto from '../../components/Foto'
 import BotaoTema from '../../components/BotaoTema'
 import LinkConta from '../../components/LinkConta'
+import Icone from '../../components/Icone'
+import { statusPostagem } from '../../utils/status'
 import { formatarData, formatarHora, formatarPreco } from '../../utils/formatar'
 
 export default function Painel() {
@@ -164,6 +166,12 @@ export default function Painel() {
           {estabelecimento && <p className="nome-estabelecimento">{estabelecimento.nome}</p>}
         </div>
         <div className="acoes-topo">
+          {estabelecimento && !emEdicao && (
+            <button type="button" className="botao-compacto botao-principal" onClick={() => setEmEdicao('nova')}>
+              <Icone nome="mais" />
+              Nova postagem
+            </button>
+          )}
           <BotaoTema />
           <LinkConta to="/estabelecimento/conta" />
           <button type="button" className="botao-secundario" onClick={sair}>
@@ -183,11 +191,7 @@ export default function Painel() {
 
         <div className="cabecalho-secao">
           <h2>Minhas postagens</h2>
-          {estabelecimento && !emEdicao && (
-            <button type="button" className="botao-compacto" onClick={() => setEmEdicao('nova')}>
-              Nova postagem
-            </button>
-          )}
+          {postagens.length > 0 && <span className="discreto contagem">{postagens.length}</span>}
         </div>
 
         {erro && <p className="alerta">{erro}</p>}
@@ -197,6 +201,7 @@ export default function Painel() {
             // Remonta o formulário ao trocar de postagem, senão os campos ficam com os valores antigos
             key={emEdicao === 'nova' ? 'nova' : emEdicao.id}
             postagem={emEdicao === 'nova' ? null : emEdicao}
+            nomeEstabelecimento={estabelecimento?.nome}
             onSalvar={salvar}
             onCancelar={() => setEmEdicao(null)}
             salvando={salvando}
@@ -209,47 +214,60 @@ export default function Painel() {
         )}
 
         <ul className="lista-postagens">
-          {postagens.map((p) => (
+          {postagens.map((p) => {
+            const status = statusPostagem(p)
+            const preco = formatarPreco(p.preco)
+            return (
             <li key={p.id} className={p.ativa ? 'cartao-postagem' : 'cartao-postagem postagem-inativa'}>
               {p.fotoUrl && <Foto className="foto-postagem" src={p.fotoUrl} alt={p.titulo} />}
               <div className="info-postagem">
                 <div className="cabecalho-postagem">
-                  <h3>{p.titulo}</h3>
+                  <span className={`status status-${status.chave}`} title={status.dica}>
+                    {status.rotulo}
+                  </span>
                   {p.tipo && <span className="etiqueta">{p.tipo}</span>}
-                  {!p.ativa && <span className="etiqueta etiqueta-inativa">Desativada</span>}
                 </div>
-                <p className="discreto">
-                  {formatarData(p.data)} · {formatarHora(p.horaInicio)} às {formatarHora(p.horaFim)}
-                  {formatarPreco(p.preco) && ` · ${formatarPreco(p.preco)}`}
+                <h3>{p.titulo}</h3>
+                <p className="meta-postagem">
+                  <Icone nome="calendario" tamanho={14} />
+                  {formatarData(p.data)}
+                  <Icone nome="relogio" tamanho={14} />
+                  {formatarHora(p.horaInicio)} às {formatarHora(p.horaFim)}
+                  {preco && <span className={Number(p.preco) === 0 ? 'preco preco-gratis' : 'preco'}>{preco}</span>}
                 </p>
+                {status.chave === 'encerrada' && <p className="dica-status">{status.dica}</p>}
                 {p.descricao && <p className="descricao-postagem">{p.descricao}</p>}
-              </div>
 
-              <div className="acoes-postagem">
-                <button type="button" className="botao-secundario" onClick={() => setEmEdicao(p)}>
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  className="botao-secundario"
-                  onClick={() => setDuplicando({ id: p.id, data: '' })}
-                  disabled={duplicando?.id === p.id}
-                  title="Criar uma cópia desta postagem em outra data"
-                >
-                  Duplicar
-                </button>
-                <button
-                  type="button"
-                  className="botao-secundario"
-                  onClick={() => alternarAtivacao(p)}
-                  disabled={alternandoId === p.id}
-                  title={p.ativa ? 'Esconder dos clientes sem excluir' : 'Voltar a mostrar para os clientes'}
-                >
-                  {p.ativa ? 'Desativar' : 'Ativar'}
-                </button>
-                <button type="button" className="botao-secundario botao-perigo" onClick={() => excluir(p)}>
-                  Excluir
-                </button>
+                <div className="acoes-postagem">
+                  <button type="button" className="botao-secundario" onClick={() => setEmEdicao(p)}>
+                    <Icone nome="editar" tamanho={14} />
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    className="botao-secundario"
+                    onClick={() => setDuplicando({ id: p.id, data: '' })}
+                    disabled={duplicando?.id === p.id}
+                    title="Criar uma cópia desta postagem em outra data"
+                  >
+                    <Icone nome="duplicar" tamanho={14} />
+                    Duplicar
+                  </button>
+                  <button
+                    type="button"
+                    className="botao-secundario"
+                    onClick={() => alternarAtivacao(p)}
+                    disabled={alternandoId === p.id}
+                    title={p.ativa ? 'Esconder dos clientes sem excluir' : 'Voltar a mostrar para os clientes'}
+                  >
+                    <Icone nome={p.ativa ? 'pausar' : 'ativar'} tamanho={14} />
+                    {p.ativa ? 'Desativar' : 'Ativar'}
+                  </button>
+                  <button type="button" className="botao-secundario botao-perigo" onClick={() => excluir(p)}>
+                    <Icone nome="excluir" tamanho={14} />
+                    Excluir
+                  </button>
+                </div>
               </div>
 
               {duplicando?.id === p.id && (
@@ -278,7 +296,8 @@ export default function Painel() {
                 </form>
               )}
             </li>
-          ))}
+            )
+          })}
         </ul>
       </main>
     </div>

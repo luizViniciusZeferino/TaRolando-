@@ -7,7 +7,7 @@ import CampoBusca from '../components/CampoBusca'
 import BotaoTema from '../components/BotaoTema'
 import LinkConta from '../components/LinkConta'
 import Foto from '../components/Foto'
-import { formatarData, formatarHora, formatarPreco } from '../utils/formatar'
+import CartaoFeed from '../components/CartaoFeed'
 
 const SEM_FILTROS = { texto: '', estabelecimento: null, tipo: null, data: null, preco: null }
 
@@ -142,24 +142,8 @@ export default function Home() {
 
         <ul className={carregandoPostagens ? 'feed feed-carregando' : 'feed'}>
           {postagens.map((p) => (
-            <li key={p.id} className="cartao-feed">
-              <Foto src={p.fotoUrl} alt={p.titulo} loading="lazy" />
-              <div className="corpo-feed">
-                <div className="cabecalho-postagem">
-                  {p.tipo && <span className="etiqueta">{p.tipo}</span>}
-                  {formatarPreco(p.preco) && (
-                    <span className={Number(p.preco) === 0 ? 'preco preco-gratis' : 'preco'}>
-                      {formatarPreco(p.preco)}
-                    </span>
-                  )}
-                </div>
-                <h3>{p.titulo}</h3>
-                <p className="local-feed">{p.estabelecimento?.nome}</p>
-                <p className="discreto">
-                  {formatarData(p.data)} · {formatarHora(p.horaInicio)} às {formatarHora(p.horaFim)}
-                </p>
-                {p.descricao && <p className="descricao-feed">{p.descricao}</p>}
-              </div>
+            <li key={p.id}>
+              <CartaoFeed postagem={p} fotoLazy />
             </li>
           ))}
         </ul>
