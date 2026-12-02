@@ -26,6 +26,7 @@ public record PostagemRequest(
         @Schema(example = "Noite de Karaokê")
         String titulo,
 
+        @NotBlank(message = "descricao é obrigatória")
         @Size(max = 2000, message = "descricao deve ter no máximo 2000 caracteres")
         @Schema(example = "Entrada gratuita até as 20h")
         String descricao,
@@ -47,8 +48,9 @@ public record PostagemRequest(
         @Schema(type = "string", example = "23:30")
         LocalTime horaFim,
 
+        @NotNull(message = "preco é obrigatório (use 0 para gratuito)")
         @DecimalMin(value = "0.00", message = "preco não pode ser negativo")
         @Digits(integer = 8, fraction = 2, message = "preco deve ter no máximo 2 casas decimais")
-        @Schema(description = "Opcional. 0 = gratuito; ausente = não informado.", example = "25.00")
+        @Schema(description = "Obrigatório. 0 = gratuito.", example = "25.00")
         BigDecimal preco
 ) {}
