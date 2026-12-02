@@ -10,8 +10,7 @@ import {
   excluirPostagem,
   ativarPostagem,
   desativarPostagem,
-  enviarFotoPostagem,
-  removerFotoPostagem
+  enviarFotoPostagem
 } from '../../api/tarolando'
 import FormPostagem from './FormPostagem'
 import FotoEstabelecimento from './FotoEstabelecimento'
@@ -78,7 +77,7 @@ export default function Painel() {
     setPostagens(lista ?? [])
   }
 
-  async function salvar(dados, { foto, removerFoto }) {
+  async function salvar(dados, { foto }) {
     setErro('')
     setSalvando(true)
     let salva
@@ -93,11 +92,7 @@ export default function Painel() {
     // A postagem já existe neste ponto: se só a foto falhar, fecha o formulário mesmo assim,
     // senão um novo "Salvar" de uma postagem nova criaria uma duplicada
     try {
-      if (foto) {
-        await enviarFotoPostagem(salva.id, foto)
-      } else if (removerFoto && salva.fotoUrl) {
-        await removerFotoPostagem(salva.id)
-      }
+      if (foto) await enviarFotoPostagem(salva.id, foto)
     } catch (e) {
       if (sessaoInvalida(e.status)) {
         sair()

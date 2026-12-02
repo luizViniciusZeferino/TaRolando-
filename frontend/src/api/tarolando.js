@@ -112,10 +112,6 @@ export function enviarFotoPostagem(id, arquivo) {
   return requisitar(`/api/postagens/${id}/foto`, { metodo: 'POST', corpo })
 }
 
-export function removerFotoPostagem(id) {
-  return requisitar(`/api/postagens/${id}/foto`, { metodo: 'DELETE' })
-}
-
 // A foto do estabelecimento é sempre a do dono da sessão, então não leva id
 export function enviarFotoEstabelecimento(arquivo) {
   const corpo = new FormData()

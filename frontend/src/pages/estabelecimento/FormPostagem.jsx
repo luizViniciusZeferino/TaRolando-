@@ -33,7 +33,6 @@ export default function FormPostagem({ postagem, nomeEstabelecimento, onSalvar, 
 
   const [novaFoto, setNovaFoto] = useState(null)
   const [previaNovaFoto, setPreviaNovaFoto] = useState(null)
-  const [removerFotoAtual, setRemoverFotoAtual] = useState(false)
 
   // Libera a URL temporária da prévia ao trocar de arquivo ou fechar o formulário
   useEffect(() => {
@@ -46,8 +45,8 @@ export default function FormPostagem({ postagem, nomeEstabelecimento, onSalvar, 
     return () => URL.revokeObjectURL(url)
   }, [novaFoto])
 
-  const fotoAtual = removerFotoAtual ? null : postagem?.fotoUrl
-  const fotoExibida = previaNovaFoto ?? fotoAtual
+  // A foto é obrigatória: na edição dá para trocar, mas não para ficar sem
+  const fotoExibida = previaNovaFoto ?? postagem?.fotoUrl
 
   function escolherFoto(evento) {
     const arquivo = evento.target.files[0]
@@ -64,11 +63,6 @@ export default function FormPostagem({ postagem, nomeEstabelecimento, onSalvar, 
     setNovaFoto(arquivo)
   }
 
-  function tirarFoto() {
-    setNovaFoto(null)
-    setRemoverFotoAtual(true)
-  }
-
   function alterar(campo) {
     return (evento) => setForm((atual) => ({ ...atual, [campo]: evento.target.value }))
   }
@@ -80,14 +74,22 @@ export default function FormPostagem({ postagem, nomeEstabelecimento, onSalvar, 
       setErro('A hora de término deve ser depois da hora de início.')
       return
     }
+    // O "required" do navegador aceita só espaços; aqui não
+    if (!form.descricao.trim()) {
+      setErro('Escreva uma descrição para a postagem.')
+      return
+    }
+    // A foto vai num endpoint próprio depois de salvar, então quem garante que ela existe é o formulário
+    if (!fotoExibida) {
+      setErro('Escolha uma foto para a postagem.')
+      return
+    }
 
     setErro('')
-    // No PUT o id é obrigatório; no POST ele nem vai no corpo.
-    // A foto vai à parte porque o backend recebe ela num endpoint multipart próprio.
-    // Campo de preço vazio = não informado (null); "0" = gratuito
-    const corpo = { ...form, preco: form.preco === '' ? null : Number(form.preco) }
+    // No PUT o id é obrigatório; no POST ele nem vai no corpo. Preço "0" = gratuito
+    const corpo = { ...form, descricao: form.descricao.trim(), preco: Number(form.preco) }
     const dados = postagem ? { ...corpo, id: postagem.id } : corpo
-    onSalvar(dados, { foto: novaFoto, removerFoto: removerFotoAtual && !novaFoto })
+    onSalvar(dados, { foto: novaFoto })
   }
 
   // O que o cliente verá no feed, montado a partir do que está digitado agora
@@ -135,6 +137,7 @@ export default function FormPostagem({ postagem, nomeEstabelecimento, onSalvar, 
                 maxLength={LIMITE_DESCRICAO}
                 rows={5}
                 placeholder="Conte o que vai rolar: atrações, preços, regras de entrada..."
+                required
               />
               <span className="contador">
                 {form.descricao.length}/{LIMITE_DESCRICAO}
@@ -172,9 +175,10 @@ export default function FormPostagem({ postagem, nomeEstabelecimento, onSalvar, 
                 value={form.preco}
                 onChange={alterar('preco')}
                 placeholder="0 = gratuito"
+                required
               />
             </label>
-            <p className="discreto dica-campo">Deixe o preço vazio se não quiser informar.</p>
+            <p className="discreto dica-campo">Use 0 para eventos gratuitos.</p>
           </fieldset>
 
           <fieldset className="grupo-form">
@@ -187,13 +191,8 @@ export default function FormPostagem({ postagem, nomeEstabelecimento, onSalvar, 
                   {fotoExibida ? 'Trocar foto' : 'Escolher foto'}
                   <input type="file" accept={TIPOS_FOTO.join(',')} onChange={escolherFoto} />
                 </label>
-                {fotoExibida && (
-                  <button type="button" className="botao-secundario botao-perigo" onClick={tirarFoto}>
-                    Remover foto
-                  </button>
-                )}
               </div>
-              <span className="discreto">JPG, PNG ou WEBP, até 5 MB.</span>
+              <span className="discreto">Obrigatória. JPG, PNG ou WEBP, até 5 MB.</span>
             </div>
           </fieldset>
         </div>
